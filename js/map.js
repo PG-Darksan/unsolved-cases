@@ -1,12 +1,13 @@
 /* ==========================================================================
-   インタラクティブ発生マップ（純粋 SVG：日本地図＋関東拡大枠 / 世界地図）
+   インタラクティブ発生マップ（純粋 SVG：日本地図＋東京拡大枠 / 世界地図）
+   - 過密エリア（東京・関西・米国西海岸）は引き出し線（コールアウト）付きで
+     ラベル重なり・枠外見切れを完全に防止
    ========================================================================== */
 window.CaseArchiveMap = (function () {
   "use strict";
 
   const SVG_NS = "http://www.w3.org/2000/svg";
 
-  // Simplified, clean editorial outlines for Japan (viewBox 0 0 680 460)
   // Main Japan projection: lng [128.5 .. 146.5] -> x [45 .. 460], lat [30.5 .. 45.8] -> y [420 .. 28]
   function projectJapanMain(lat, lng) {
     const x = 45 + ((lng - 128.5) / 18.0) * 415;
@@ -14,22 +15,29 @@ window.CaseArchiveMap = (function () {
     return { x, y };
   }
 
-  // Kanto / Tokyo zoom inset box: x [458 .. 662], y [236 .. 438]
-  // Covers lng [138.8 .. 140.1], lat [35.48 .. 36.52]
-  function projectKantoInset(lat, lng) {
-    const x = 468 + ((lng - 138.8) / 1.3) * 184;
-    const y = 428 - ((lat - 35.48) / 1.04) * 172;
+  // Tokyo dedicated zoom inset box: x [438 .. 666], y [204 .. 444]
+  // Plot area inside inset: x [454 .. 650], y [244 .. 430]
+  // Covers Tokyo only: lng [139.24 .. 139.96], lat [35.56 .. 35.84]
+  function projectTokyoInset(lat, lng) {
+    const x = 454 + ((lng - 139.24) / 0.72) * 196;
+    const y = 424 - ((lat - 35.56) / 0.28) * 172;
     return { x, y };
   }
 
-  function isInKantoInset(c) {
-    return c.region === "japan" && c.lat >= 35.48 && c.lat <= 36.52 && c.lng >= 138.8 && c.lng <= 140.1;
+  function isInTokyoInset(c) {
+    return (
+      c.region === "japan" &&
+      c.lat >= 35.56 &&
+      c.lat <= 35.84 &&
+      c.lng >= 139.24 &&
+      c.lng <= 139.96
+    );
   }
 
   // Equirectangular projection for World Map (viewBox 0 0 680 380)
-  // lng [-150 .. 170], lat [-45 .. 75]
+  // lng [-160 .. 170], lat [-45 .. 75]
   function projectWorld(lat, lng) {
-    const x = 22 + ((lng + 150) / 320) * 636;
+    const x = 22 + ((lng + 160) / 330) * 636;
     const y = 345 - ((lat + 45) / 120) * 315;
     return { x, y };
   }
@@ -49,7 +57,7 @@ window.CaseArchiveMap = (function () {
   }
 
   function buildJapanBase(svg) {
-    // Subtle graticule lines
+    // Graticule lines
     [130, 135, 140, 145].forEach((lng) => {
       const p1 = projectJapanMain(31, lng);
       const p2 = projectJapanMain(45.5, lng);
@@ -100,15 +108,15 @@ window.CaseArchiveMap = (function () {
       svg.appendChild(createSvgEl("polygon", { points: pts, class: "map-land" }));
     });
 
-    // Highlight box around Kanto on main map + leader line to zoom inset
-    const kTL = projectJapanMain(36.55, 138.75);
-    const kBR = projectJapanMain(35.42, 140.15);
+    // Highlight box around Tokyo on main map + leader line to Tokyo zoom inset
+    const tTL = projectJapanMain(35.92, 139.12);
+    const tBR = projectJapanMain(35.48, 140.02);
     svg.appendChild(
       createSvgEl("rect", {
-        x: kTL.x,
-        y: kTL.y,
-        width: kBR.x - kTL.x,
-        height: kBR.y - kTL.y,
+        x: tTL.x,
+        y: tTL.y,
+        width: tBR.x - tTL.x,
+        height: tBR.y - tTL.y,
         fill: "var(--accent-soft)",
         stroke: "var(--accent)",
         "stroke-width": 1.2,
@@ -117,36 +125,35 @@ window.CaseArchiveMap = (function () {
     );
     svg.appendChild(
       createSvgEl("line", {
-        x1: kBR.x,
-        y1: (kTL.y + kBR.y) / 2,
-        x2: 458,
-        y2: 270,
+        x1: tBR.x,
+        y1: (tTL.y + tBR.y) / 2,
+        x2: 438,
+        y2: 268,
         stroke: "var(--accent)",
         "stroke-width": 1,
         "stroke-dasharray": "3 3"
       })
     );
 
-    // Kanto Inset Panel
+    // Tokyo Zoom Inset Panel
     svg.appendChild(
       createSvgEl("rect", {
-        x: 458,
-        y: 220,
-        width: 206,
-        height: 222,
+        x: 438,
+        y: 204,
+        width: 228,
+        height: 240,
         fill: "var(--bg-elevated)",
         stroke: "var(--border-strong)",
         "stroke-width": 1.2
       })
     );
 
-    // Inset header band
     svg.appendChild(
       createSvgEl("rect", {
-        x: 458,
-        y: 220,
-        width: 206,
-        height: 24,
+        x: 438,
+        y: 204,
+        width: 228,
+        height: 25,
         fill: "var(--bg-muted)",
         stroke: "var(--border-strong)",
         "stroke-width": 1
@@ -154,24 +161,23 @@ window.CaseArchiveMap = (function () {
     );
 
     const insetTitle = createSvgEl("text", {
-      x: 468,
-      y: 236,
+      x: 448,
+      y: 220,
       "font-size": 10.5,
       "font-weight": 700,
       fill: "var(--ink)",
       "font-family": "var(--font-sans)"
     });
-    insetTitle.textContent = "関東・東京エリア拡大図（8件）";
+    insetTitle.textContent = "東京都エリア拡大図（7件）";
     svg.appendChild(insetTitle);
 
-    // Subtle Tokyo Bay / coastline sketch inside inset
+    // Subtle Tokyo Bay outline inside inset
     const tokyoBayCoords = [
-      [35.48, 139.65], [35.58, 139.78], [35.67, 139.88], [35.66, 139.98],
-      [35.56, 140.06], [35.48, 140.02]
+      [35.56, 139.74], [35.62, 139.78], [35.66, 139.85], [35.64, 139.96], [35.56, 139.96]
     ];
     const bayPts = tokyoBayCoords
       .map(([lat, lng]) => {
-        const p = projectKantoInset(lat, lng);
+        const p = projectTokyoInset(lat, lng);
         return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
       })
       .join(" ");
@@ -184,21 +190,19 @@ window.CaseArchiveMap = (function () {
       })
     );
 
-    // Subtle city watermark inside inset
-    const tokyoText = createSvgEl("text", {
-      x: 590,
-      y: 416,
-      "font-size": 9.5,
+    const bayLabel = createSvgEl("text", {
+      x: 604,
+      y: 432,
+      "font-size": 9,
       fill: "var(--ink-faint)",
       "font-family": "var(--font-mono)"
     });
-    tokyoText.textContent = "TOKYO BAY";
-    svg.appendChild(tokyoText);
+    bayLabel.textContent = "TOKYO BAY";
+    svg.appendChild(bayLabel);
 
-    // Map title watermark
     const titleLabel = createSvgEl("text", {
-      x: 20,
-      y: 28,
+      x: 18,
+      y: 26,
       "font-size": 11,
       "font-weight": 600,
       fill: "var(--ink-muted)",
@@ -209,14 +213,13 @@ window.CaseArchiveMap = (function () {
   }
 
   function buildWorldBase(svg) {
-    // Graticule
     [-120, -60, 0, 60, 120].forEach((lng) => {
       const p1 = projectWorld(-45, lng);
       const p2 = projectWorld(75, lng);
       svg.appendChild(createSvgEl("line", { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, class: "map-graticule" }));
     });
     [-30, 0, 30, 60].forEach((lat) => {
-      const p1 = projectWorld(lat, -150);
+      const p1 = projectWorld(lat, -160);
       const p2 = projectWorld(lat, 170);
       svg.appendChild(createSvgEl("line", { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, class: "map-graticule" }));
     });
@@ -224,9 +227,9 @@ window.CaseArchiveMap = (function () {
     const continents = [
       // North America
       [
-        [70, -148], [69, -110], [60, -90], [52, -58], [44, -64], [38, -75],
+        [70, -155], [69, -110], [60, -90], [52, -58], [44, -64], [38, -75],
         [25, -80], [29, -95], [19, -96], [15, -88], [18, -104], [32, -117],
-        [49, -125], [60, -148]
+        [49, -125], [60, -152]
       ],
       // South America
       [
@@ -252,7 +255,7 @@ window.CaseArchiveMap = (function () {
         [22, 114], [10, 105], [22, 88], [8, 77], [24, 66], [26, 51],
         [36, 36], [42, 42], [52, 42]
       ],
-      // Japan silhouette on world map
+      // Japan silhouette
       [[44, 142], [40, 141], [35, 139], [33, 131], [36, 136], [41, 140]],
       // Australia
       [[-12, 131], [-18, 146], [-37, 150], [-36, 136], [-33, 115], [-21, 114]]
@@ -276,42 +279,42 @@ window.CaseArchiveMap = (function () {
       fill: "var(--ink-muted)",
       "font-family": "var(--font-mono)"
     });
-    titleLabel.textContent = "WORLD ARCHIVE MAP // 24 CASES";
+    titleLabel.textContent = "WORLD ARCHIVE MAP // 10 CASES";
     svg.appendChild(titleLabel);
   }
 
-  // Small label offset adjustments so Tokyo/Kanto pins never overlap text
-  const KANTO_OFFSETS = {
-    setagaya: { dx: -8, dy: 14, anchor: "end", short: "世田谷" },
-    sanokuen: { dx: -9, dy: 3, anchor: "end", short: "三億円(府中)" },
-    "hachioji-super": { dx: -8, dy: -6, anchor: "end", short: "八王子" },
-    shibamata: { dx: 9, dy: -4, anchor: "start", short: "柴又" },
-    kunimatsu: { dx: 9, dy: 6, anchor: "start", short: "長官狙撃" },
-    inokashira: { dx: -9, dy: 12, anchor: "end", short: "井の頭" },
-    shimoyama: { dx: 9, dy: -11, anchor: "start", short: "下山(足立)" },
-    "gunma-family": { dx: 9, dy: 4, anchor: "start", short: "旧群馬町" }
+  // Carefully placed, collision-free label positions (with optional callout leader lines)
+  const TOKYO_INSET_LABELS = {
+    "hachioji-super": { lx: 454, ly: 392, anchor: "start", short: "八王子", leader: true },
+    sanokuen: { lx: 454, ly: 318, anchor: "start", short: "三億円(府中)", leader: true },
+    inokashira: { lx: 500, ly: 288, anchor: "start", short: "井の頭", leader: true },
+    setagaya: { lx: 540, ly: 412, anchor: "middle", short: "世田谷", leader: true },
+    kunimatsu: { lx: 656, ly: 360, anchor: "end", short: "長官狙撃", leader: true },
+    shimoyama: { lx: 576, ly: 256, anchor: "middle", short: "下山(足立)", leader: true },
+    shibamata: { lx: 658, ly: 284, anchor: "end", short: "柴又", leader: true }
   };
 
-  const JAPAN_MAIN_OFFSETS = {
-    muroran: { dx: 9, dy: 4, anchor: "start", short: "室蘭" },
-    "kyoto-seika": { dx: 9, dy: -6, anchor: "start", short: "京都精華大" },
-    "glico-morinaga": { dx: -9, dy: -4, anchor: "end", short: "グリコ・森永" },
-    sekihotai: { dx: -9, dy: 10, anchor: "end", short: "阪神支局" },
-    kumatori: { dx: 9, dy: 11, anchor: "start", short: "熊取町" },
-    paraquat: { dx: -9, dy: -4, anchor: "end", short: "パラコート(福山等)" }
+  const JAPAN_MAIN_LABELS = {
+    muroran: { lx: 346, ly: 120, anchor: "start", short: "室蘭", leader: false },
+    "gunma-family": { lx: 274, ly: 248, anchor: "end", short: "旧群馬町", leader: true },
+    "kyoto-seika": { lx: 232, ly: 282, anchor: "start", short: "京都精華大", leader: true },
+    "glico-morinaga": { lx: 192, ly: 268, anchor: "end", short: "グリコ・森永", leader: true },
+    sekihotai: { lx: 184, ly: 356, anchor: "end", short: "阪神支局", leader: true },
+    kumatori: { lx: 224, ly: 374, anchor: "start", short: "熊取町", leader: true },
+    paraquat: { lx: 136, ly: 300, anchor: "end", short: "パラコート(福山等)", leader: true }
   };
 
-  const WORLD_SHORT_NAMES = {
-    "jack-the-ripper": "切り裂きジャック",
-    zodiac: "ゾディアック",
-    "db-cooper": "D.B.クーパー",
-    "gardner-museum": "ガードナー美術館",
-    "black-dahlia": "ブラック・ダリア",
-    "dyatlov-pass": "ディアトロフ峠",
-    hinterkaifeck: "ヒンターカイフェック",
-    "isdal-woman": "イスダルの女",
-    "mary-celeste": "メアリー・セレスト号",
-    jonbenet: "ジョンベネ"
+  const WORLD_LABELS = {
+    "db-cooper": { lx: 96, ly: 94, anchor: "start", short: "D.B.クーパー", leader: true },
+    zodiac: { lx: 82, ly: 126, anchor: "end", short: "ゾディアック", leader: true },
+    "black-dahlia": { lx: 108, ly: 162, anchor: "start", short: "ブラック・ダリア", leader: true },
+    jonbenet: { lx: 140, ly: 130, anchor: "start", short: "ジョンベネ", leader: true },
+    "gardner-museum": { lx: 204, ly: 118, anchor: "start", short: "ガードナー美術館", leader: false },
+    "mary-celeste": { lx: 294, ly: 152, anchor: "end", short: "メアリー・セレスト号", leader: true },
+    "jack-the-ripper": { lx: 320, ly: 96, anchor: "end", short: "切り裂きジャック", leader: true },
+    "isdal-woman": { lx: 352, ly: 66, anchor: "start", short: "イスダルの女", leader: true },
+    hinterkaifeck: { lx: 364, ly: 114, anchor: "start", short: "ヒンターカイフェック", leader: true },
+    "dyatlov-pass": { lx: 456, ly: 68, anchor: "start", short: "ディアトロフ峠", leader: false }
   };
 
   function init(allCases, onOpenCase) {
@@ -322,6 +325,14 @@ window.CaseArchiveMap = (function () {
 
     let currentMode = "japan";
     let selectedId = allCases[0] ? allCases[0].id : null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function renderInspector(item, listForMode) {
       if (!item) return;
@@ -377,14 +388,6 @@ window.CaseArchiveMap = (function () {
       });
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     function render() {
       const list =
         currentMode === "japan"
@@ -408,48 +411,52 @@ window.CaseArchiveMap = (function () {
         buildWorldBase(svg);
       }
 
-      // Plot pins
+      // Layer 1: Leader lines (under pins & text)
+      const leaderLayer = createSvgEl("g", { class: "map-leader-layer" });
+      const pinLayer = createSvgEl("g", { class: "map-pin-layer" });
+      const labelLayer = createSvgEl("g", { class: "map-label-layer" });
+      svg.appendChild(leaderLayer);
+      svg.appendChild(pinLayer);
+      svg.appendChild(labelLayer);
+
       list.forEach((c) => {
         const isSelected = c.id === selectedId;
         let pt;
-        let offset = { dx: 8, dy: 4, anchor: "start", short: c.title };
+        let cfg;
 
         if (currentMode === "japan") {
-          if (isInKantoInset(c)) {
-            pt = projectKantoInset(c.lat, c.lng);
-            // Slight micro-nudge for very close Tokyo wards
-            if (c.id === "kunimatsu") {
-              pt.x -= 4;
-              pt.y += 5;
-            }
-            if (c.id === "shimoyama") {
-              pt.x += 2;
-              pt.y -= 5;
-            }
-            if (c.id === "setagaya") {
-              pt.y += 5;
-            }
-            if (KANTO_OFFSETS[c.id]) offset = KANTO_OFFSETS[c.id];
+          if (isInTokyoInset(c)) {
+            pt = projectTokyoInset(c.lat, c.lng);
+            cfg = TOKYO_INSET_LABELS[c.id] || { lx: pt.x + 8, ly: pt.y + 4, anchor: "start", short: c.title };
           } else {
             pt = projectJapanMain(c.lat, c.lng);
-            if (c.id === "sekihotai") pt.y += 7;
-            if (JAPAN_MAIN_OFFSETS[c.id]) offset = JAPAN_MAIN_OFFSETS[c.id];
+            if (c.id === "sekihotai") pt.y += 6;
+            cfg = JAPAN_MAIN_LABELS[c.id] || { lx: pt.x + 8, ly: pt.y + 4, anchor: "start", short: c.title };
           }
         } else {
           pt = projectWorld(c.lat, c.lng);
-          const short = WORLD_SHORT_NAMES[c.id] || c.title;
-          offset = { dx: 9, dy: 3, anchor: "start", short };
-          if (c.id === "black-dahlia") offset = { dx: -9, dy: 11, anchor: "end", short };
-          if (c.id === "zodiac") offset = { dx: -9, dy: -2, anchor: "end", short };
-          if (c.id === "db-cooper") offset = { dx: -9, dy: -4, anchor: "end", short };
-          if (c.id === "jonbenet") offset = { dx: 8, dy: 11, anchor: "start", short };
-          if (c.id === "jack-the-ripper") offset = { dx: -9, dy: -4, anchor: "end", short };
-          if (c.id === "isdal-woman") offset = { dx: 9, dy: -6, anchor: "start", short };
-          if (c.id === "hinterkaifeck") offset = { dx: 9, dy: 11, anchor: "start", short };
-          if (c.id === "mary-celeste") offset = { dx: -9, dy: 12, anchor: "end", short };
+          cfg = WORLD_LABELS[c.id] || { lx: pt.x + 8, ly: pt.y + 4, anchor: "start", short: c.title };
         }
 
         const color = statusColor(c.status);
+
+        if (cfg.leader) {
+          const lineEndY = cfg.ly - 3;
+          const lineEndX =
+            cfg.anchor === "end" ? cfg.lx + 2 : cfg.anchor === "start" ? cfg.lx - 2 : cfg.lx;
+          leaderLayer.appendChild(
+            createSvgEl("line", {
+              x1: pt.x.toFixed(1),
+              y1: pt.y.toFixed(1),
+              x2: lineEndX.toFixed(1),
+              y2: lineEndY.toFixed(1),
+              stroke: isSelected ? color : "var(--ink-faint)",
+              "stroke-width": isSelected ? 1.2 : 0.8,
+              "stroke-dasharray": isSelected ? "none" : "2 2"
+            })
+          );
+        }
+
         const g = createSvgEl("g", {
           class: `map-pin ${isSelected ? "is-selected" : ""}`,
           tabindex: "0",
@@ -461,7 +468,7 @@ window.CaseArchiveMap = (function () {
           createSvgEl("circle", {
             cx: pt.x.toFixed(1),
             cy: pt.y.toFixed(1),
-            r: isSelected ? 11 : 8,
+            r: isSelected ? 10.5 : 7.5,
             class: "map-pin-ring",
             stroke: color
           })
@@ -471,7 +478,7 @@ window.CaseArchiveMap = (function () {
           createSvgEl("circle", {
             cx: pt.x.toFixed(1),
             cy: pt.y.toFixed(1),
-            r: isSelected ? 6 : 4.8,
+            r: isSelected ? 5.8 : 4.6,
             fill: color,
             stroke: "var(--bg-elevated)",
             "stroke-width": 1.6
@@ -479,13 +486,13 @@ window.CaseArchiveMap = (function () {
         );
 
         const label = createSvgEl("text", {
-          x: (pt.x + offset.dx).toFixed(1),
-          y: (pt.y + offset.dy).toFixed(1),
-          "text-anchor": offset.anchor,
-          class: "map-pin-label"
+          x: cfg.lx.toFixed(1),
+          y: cfg.ly.toFixed(1),
+          "text-anchor": cfg.anchor,
+          class: "map-pin-label",
+          style: isSelected ? "font-weight:700;" : ""
         });
-        label.textContent = offset.short;
-        g.appendChild(label);
+        label.textContent = cfg.short;
 
         const selectHandler = () => {
           selectedId = c.id;
@@ -500,7 +507,12 @@ window.CaseArchiveMap = (function () {
           }
         });
 
-        svg.appendChild(g);
+        label.style.cursor = "pointer";
+        label.style.pointerEvents = "auto";
+        label.addEventListener("click", selectHandler);
+
+        pinLayer.appendChild(g);
+        labelLayer.appendChild(label);
       });
 
       svgWrap.innerHTML = "";
