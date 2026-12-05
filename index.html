@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>未解決事件アーカイブ — 日本と世界の未解決事件・時系列・遺留品・捜査資料まとめ</title>
+  <meta
+    name="description"
+    content="世田谷一家殺害事件、三億円事件、グリコ・森永事件、八王子スーパー事件から切り裂きジャック、ゾディアック、D.B.クーパー、ガードナー美術館盗難事件まで。日本と世界の主要な未解決事件全24件を時系列・証拠・残された謎・発生マップで客観的に整理した総合アーカイブ。"
+  />
+  <meta name="theme-color" content="#1C1917" />
+  <link rel="canonical" href="https://pg-darksan.github.io/unsolved-cases/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+  <!-- Open Graph / Twitter Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:site_name" content="未解決事件アーカイブ" />
+  <meta property="og:title" content="未解決事件アーカイブ — 日本と世界の主要24事件ファイル" />
+  <meta
+    property="og:description"
+    content="公開捜査資料・歴史記録に基づき、日本と世界の主要な未解決事件24件を時系列・遺留品・核心の謎・発生マップで整理した総合アーカイブ。"
+  />
+  <meta property="og:url" content="https://pg-darksan.github.io/unsolved-cases/" />
+  <meta property="og:image" content="https://pg-darksan.github.io/unsolved-cases/assets/hero-archive.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Google Fonts: Shippori Mincho + Noto Sans JP + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "未解決事件アーカイブ — THE COLD CASE ARCHIVE",
+      "url": "https://pg-darksan.github.io/unsolved-cases/",
+      "inLanguage": "ja",
+      "description": "日本と世界の主要な未解決事件を、事実関係・時系列・遺留品・残された謎・公的情報提供窓口で整理した総合アーカイブサイト。"
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">本文へスキップ</a>
+
+  <!-- ======================================================================
+       HEADER / ARCHIVAL MASTHEAD
+       ====================================================================== -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="未解決事件アーカイブ トップへ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 7h9l3 3.5h10V25H5V7z" fill="#F4F0E8" />
+            <rect x="8.5" y="13.5" width="15" height="6.5" rx="1" stroke="#9B1C1C" stroke-width="1.6" transform="rotate(-7 16 16.7)" />
+            <circle cx="16" cy="16.7" r="1.4" fill="#9B1C1C" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">未解決事件アーカイブ</span>
+          <span class="brand-sub">The Cold Case Archive</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="主要ナビゲーション">
+        <a class="nav-link" href="#catalog">事件ファイル一覧</a>
+        <a class="nav-link" href="#timeline">時系列年表</a>
+        <a class="nav-link" href="#map">発生マップ</a>
+        <a class="nav-link" href="#knowledge">法制度・捜査知識</a>
+        <a class="nav-link" href="#visitor-counter">来客数</a>
+      </nav>
+
+      <div class="header-utils">
+        <a
+          class="header-counter"
+          href="#visitor-counter"
+          title="累計来客数カウンターの詳細を見る"
+          aria-label="累計来客数カウンター"
+        >
+          <span class="header-counter-label">来客数</span>
+          <span class="header-counter-num" id="header-visitor-count">---</span>
+        </a>
+
+        <a
+          class="header-ad-pill ad-slot"
+          id="header-hisator-link"
+          href="https://hisator-notebook.com/"
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          title="PR：考察・資料整理アプリ HisatorNotebook 公式サイトへ"
+        >
+          <img src="./assets/hisator-logo.webp" width="18" height="18" alt="" decoding="async" />
+          <span class="header-ad-text">HisatorNotebook</span>
+          <span class="ad-badge-mini">PR</span>
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle-btn"
+          aria-label="テーマ切り替え"
+          title="日中ペーパー / 夜間資料室モード切替"
+        ></button>
+
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="メニューを開く"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+      <nav class="mobile-nav-list" aria-label="モバイルナビゲーション">
+        <a href="#catalog">事件ファイル一覧（全24件）</a>
+        <a href="#timeline">年代・時系列年表</a>
+        <a href="#map">日本・世界 発生マップ</a>
+        <a href="#knowledge">法制度・捜査知識・情報提供窓口</a>
+        <a href="#visitor-counter">来客数カウンター</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ====================================================================
+         HERO / BROADSHEET FRONT PAGE
+         ==================================================================== -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero-edition-bar">
+          <span>ARCHIVE EDITION // JAPAN &amp; WORLD COLD CASES</span>
+          <span>公開捜査資料・歴史記録ベース / 2026年最新状況確認済み</span>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <p class="hero-kicker">INVESTIGATIVE ARCHIVE DOSSIER</p>
+            <h1 class="hero-title" id="hero-heading">記憶を風化させない、<br />未解決事件の記録室。</h1>
+            <p class="hero-lead">
+              日本と世界の歴史に深い問いを残した主要な未解決事件を、公的捜査資料および信頼ある歴史記録に基づいて整理したアーカイブサイトです。各事件の<strong>時系列・遺留品・核心の謎・主な仮説</strong>を冷静かつ客観的に閲覧でき、現在も捜査が続く事件については警察庁・各県警の公式情報提供窓口へアクセスできます。
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#catalog">事件ファイルを読む</a>
+              <button type="button" class="btn btn-secondary" data-quick-filter="reward">捜査特別報奨金対象を見る</button>
+              <a class="btn btn-ghost" href="#map">地図から探す</a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <figure class="hero-figure">
+              <picture>
+                <source srcset="./assets/hero-archive.webp" type="image/webp" />
+                <img
+                  src="./assets/hero-archive.jpg"
+                  width="1440"
+                  height="810"
+                  alt="調査資料ファイル、拡大鏡、地図、懐中時計が置かれたアーカイブ研究デスクのイラスト"
+                  fetchpriority="high"
+                />
+              </picture>
+              <figcaption class="hero-figcaption">
+                <span>FILE NO. 1872–2007 // 24 VERIFIED COLD CASES</span>
+                <span>OBJECTIVE ARCHIVE</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="stats-strip" aria-label="アーカイブ統計">
+          <div class="stat-cell">
+            <span class="stat-label">収録事件ファイル</span>
+            <span class="stat-value" id="hero-total-cases">24件</span>
+            <span class="stat-note">日本14件 ／ 世界10件</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">現在も捜査継続中</span>
+            <span class="stat-value is-crimson" id="hero-active-cases">10件</span>
+            <span class="stat-note">情報提供が求められる事案含む</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">警察庁 捜査特別報奨金</span>
+            <span class="stat-value" id="hero-reward-cases">6件</span>
+            <span class="stat-note">国内の公的懸賞対象を収録</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">累計来客数（リアルタイム）</span>
+            <span class="stat-value is-mono" id="hero-visitor-total">---</span>
+            <span class="stat-note" id="hero-visitor-today">本日 集計中…</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CASE CATALOG & MULTI-FACETED FILTERS
+         ==================================================================== -->
+    <section class="section" id="catalog" aria-labelledby="catalog-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">SECTION 01 // CASE FILES</p>
+            <h2 class="section-title" id="catalog-heading">事件ファイル一覧</h2>
+            <p class="section-desc">
+              キーワード・地域・捜査状況・事件種別で絞り込み、各カードをクリックすると時系列・遺留品・仮説・個人考察メモを含む詳細ファイルが開きます。
+            </p>
+          </div>
+        </div>
+
+        <div class="filter-panel" role="search" aria-label="事件ファイルの検索と絞り込み">
+          <div class="filter-top-row">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+              <label for="search-input" class="sr-only">事件名・場所・キーワードで検索</label>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="事件名・地名・遺留品・年号で検索（例：スニーカー、暗号、1995、ボストン）"
+                autocomplete="off"
+              />
+              <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="検索をクリア" hidden>&times;</button>
+            </div>
+
+            <label class="sr-only" for="sort-select">並び順</label>
+            <select id="sort-select" class="sort-select" aria-label="並び順">
+              <option value="featured">注目順（代表事件）</option>
+              <option value="newest">発生年が新しい順</option>
+              <option value="oldest">発生年が古い順</option>
+              <option value="reward-first">報奨金・懸賞金対象を優先</option>
+            </select>
+
+            <button
+              type="button"
+              class="bookmark-filter-btn"
+              id="bookmark-only-btn"
+              aria-pressed="false"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" />
+              </svg>
+              <span>考察リスト (<span id="bookmark-count-badge">0</span>)</span>
+            </button>
+          </div>
+
+          <div class="filter-groups">
+            <div class="filter-row" role="group" aria-label="地域で絞り込み">
+              <span class="filter-row-label">REGION</span>
+              <button type="button" class="filter-chip is-active" data-filter-region="all">すべて</button>
+              <button type="button" class="filter-chip" data-filter-region="japan">日本 (14)</button>
+              <button type="button" class="filter-chip" data-filter-region="world">世界 (10)</button>
+            </div>
+
+            <div class="filter-row" role="group" aria-label="状況で絞り込み">
+              <span class="filter-row-label">STATUS</span>
+              <button type="button" class="filter-chip is-active" data-filter-status="all">すべて</button>
+              <button type="button" class="filter-chip" data-filter-status="active">捜査継続中</button>
+              <button type="button" class="filter-chip is-reward" data-filter-status="reward">報奨金・懸賞対象</button>
+              <button type="button" class="filter-chip" data-filter-status="expired">公訴時効成立</button>
+              <button type="button" class="filter-chip" data-filter-status="historical">歴史的未解決</button>
+            </div>
+
+            <div class="filter-row" role="group" aria-label="種別で絞り込み">
+              <span class="filter-row-label">TYPE</span>
+              <button type="button" class="filter-chip is-active" data-filter-category="all">すべて</button>
+              <button type="button" class="filter-chip" data-filter-category="murder">殺人・強盗</button>
+              <button type="button" class="filter-chip" data-filter-category="robbery">強盗・窃盗・ハイジャック</button>
+              <button type="button" class="filter-chip" data-filter-category="missing">失踪・誘拐</button>
+              <button type="button" class="filter-chip" data-filter-category="extortion">誘拐・脅迫・毒物</button>
+              <button type="button" class="filter-chip" data-filter-category="attack">襲撃・テロ</button>
+              <button type="button" class="filter-chip" data-filter-category="mystery">怪死・怪奇ミステリー</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-meta">
+          <div class="catalog-count" id="catalog-result-count">全 24 件中 <strong>24</strong> 件を表示</div>
+          <button type="button" class="reset-filters-btn" id="reset-filters-btn" hidden>絞り込みをすべて解除</button>
+        </div>
+
+        <div class="case-grid" id="case-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         HISATORNOTEBOOK EDITORIAL SPONSOR BANNER (hisator-notebook.com)
+         ==================================================================== -->
+    <section class="sponsor-section ad-slot" id="hisator-sponsor" aria-label="PR：HisatorNotebook のご紹介">
+      <div class="container">
+        <aside class="hisator-banner">
+          <div class="hisator-logo-wrap">
+            <img
+              src="./assets/hisator-logo.webp"
+              width="64"
+              height="64"
+              alt="HisatorNotebook アプリアイコン"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <div>
+            <div class="hisator-eyebrow">
+              <span class="pr-tag">PR · 広告</span>
+              <span>Windows / Android 対応 · オールインワン AI ワークスペース</span>
+            </div>
+            <h2 class="hisator-title">
+              未解決事件の考察・相関図・時系列・PDF資料整理をひとつに — HisatorNotebook
+            </h2>
+            <p class="hisator-desc">
+              <strong>HisatorNotebook</strong> は、階層マインドマップ・自由ノート・PDF直接書き込み・動画メモ・4画面分割リサーチ・3大AI（ChatGPT / Gemini / Claude）連携をひとつのアプリに統合。複雑な事件の時系列や登場人物の相関図、調査メモや資料の整理にも威力を発揮します。
+            </p>
+            <ul class="hisator-feature-list">
+              <li>階層マインドマップ＆全体ミニマップ</li>
+              <li>2×2 4画面分割リサーチ</li>
+              <li>PDF・Office・Markdown 直接編集</li>
+              <li>3大AI＆AI CLI 統合</li>
+              <li>Windows / Android・30言語対応</li>
+            </ul>
+          </div>
+
+          <div class="hisator-cta-col">
+            <a
+              class="btn btn-brass"
+              id="inline-hisator-link"
+              href="https://hisator-notebook.com/"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+            >
+              HisatorNotebook 公式サイトを見る ↗
+            </a>
+            <span class="hisator-url-note">hisator-notebook.com</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CHRONOLOGICAL TIMELINE
+         ==================================================================== -->
+    <section class="section" id="timeline" aria-labelledby="timeline-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">SECTION 02 // CHRONOLOGY</p>
+            <h2 class="section-title" id="timeline-heading">年代別・時系列年表（1872年〜現在）</h2>
+            <p class="section-desc">
+              時代背景や「公訴時効廃止」「捜査特別報奨金制度」などの重要な法制度の節目とあわせて、事件の発生順を一望できます。
+            </p>
+          </div>
+          <div class="timeline-controls" role="group" aria-label="年表の地域切替">
+            <button type="button" class="filter-chip is-active" data-timeline-region="all">すべて</button>
+            <button type="button" class="filter-chip" data-timeline-region="japan">日本のみ</button>
+            <button type="button" class="filter-chip" data-timeline-region="world">世界のみ</button>
+          </div>
+        </div>
+
+        <div class="timeline-list" id="timeline-list"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         INTERACTIVE OCCURRENCE MAP
+         ==================================================================== -->
+    <section class="section" id="map" aria-labelledby="map-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">SECTION 03 // GEOGRAPHIC INDEX</p>
+            <h2 class="section-title" id="map-heading">日本・世界 発生マップ</h2>
+            <p class="section-desc">
+              地図上のピンまたは一覧タグをクリックすると、その場所で発生した未解決事件の概要を確認し、詳細ファイルへ移動できます。
+            </p>
+          </div>
+        </div>
+
+        <div class="map-toolbar">
+          <div class="map-tabs" role="tablist" aria-label="地図モード切替">
+            <button
+              type="button"
+              class="map-tab-btn is-active"
+              role="tab"
+              aria-selected="true"
+              data-map-mode="japan"
+            >
+              日本マップ（14件・関東拡大枠付）
+            </button>
+            <button
+              type="button"
+              class="map-tab-btn"
+              role="tab"
+              aria-selected="false"
+              data-map-mode="world"
+            >
+              世界マップ（10件）
+            </button>
+          </div>
+
+          <div class="map-legend" aria-label="凡例">
+            <span class="legend-item"><span class="legend-dot is-active"></span>捜査継続中</span>
+            <span class="legend-item"><span class="legend-dot is-expired"></span>公訴時効成立</span>
+            <span class="legend-item"><span class="legend-dot is-historical"></span>歴史的未解決</span>
+          </div>
+        </div>
+
+        <div class="map-layout">
+          <div class="map-canvas-box" id="map-svg-wrap"></div>
+          <aside class="map-inspector" id="map-inspector" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         LAW, FORENSICS & OFFICIAL TIP LINES
+         ==================================================================== -->
+    <section class="section" id="knowledge" aria-labelledby="knowledge-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">SECTION 04 // LEGAL &amp; FORENSIC CONTEXT</p>
+            <h2 class="section-title" id="knowledge-heading">未解決事件をめぐる法制度と科学捜査</h2>
+            <p class="section-desc">
+              「なぜ時効になった事件と、時効がない事件があるのか」「近年なぜ20年以上前の事件が動き出すことがあるのか」を押さえる基礎知識です。
+            </p>
+          </div>
+        </div>
+
+        <div class="knowledge-grid">
+          <article class="knowledge-card">
+            <div class="knowledge-num">NOTE 01 // STATUTE OF LIMITATIONS</div>
+            <h3>2010年「殺人罪等の公訴時効廃止」</h3>
+            <p>
+              2010年4月27日施行の改正刑事訴訟法により、人を死亡させた罪であって法定刑の上限が死刑にあたる犯罪（殺人罪・強盗殺人罪など）の公訴時効が廃止されました。施行時点で既に時効が成立していた事件（三億円事件・グリコ森永事件・井の頭公園事件・警察庁長官狙撃事件など）は遡及対象外ですが、未成立だった世田谷一家殺害事件や八王子スーパー事件・柴又事件などは期限なく捜査が続いています。
+            </p>
+          </article>
+
+          <article class="knowledge-card">
+            <div class="knowledge-num">NOTE 02 // PUBLIC REWARD SYSTEM</div>
+            <h3>警察庁「捜査特別報奨金制度」</h3>
+            <p>
+              2007年に創設された公的懸賞金制度です。社会的反響の大きい重要未解決事件について、被疑者の検挙や事件解決に結びつく有力な情報を提供した方へ、原則上限300万円（特例で最大1,000万円）の報奨金が支払われます。一部の事件ではご遺族や有志団体による「私的懸賞金」も併設され、長期にわたり情報提供の窓口が開かれています。
+            </p>
+          </article>
+
+          <article class="knowledge-card">
+            <div class="knowledge-num">NOTE 03 // MODERN FORENSICS</div>
+            <h3>DNA型鑑定・デジタル解析と長期未解決の進展</h3>
+            <p>
+              微量な接触痕から抽出できる高感度DNA型鑑定、歯や遺留品の同位体分析、暗号の計算機解析などの進歩により、発生から20〜50年を経た難事件でも新たな事実が明らかになるケースが増えています。日本国内でも1999年発生の名古屋市西区主婦殺害事件が26年後の2025年に容疑者逮捕へ至るなど、「時効なき捜査」と些細な記憶の提供が解決の鍵を握っています。
+            </p>
+          </article>
+        </div>
+
+        <div class="tips-box" id="tips">
+          <h3>現在も捜査中の事件に関する公式情報提供窓口</h3>
+          <p>
+            小さな記憶や当時の些細な目撃情報でも、捜査の突破口になることがあります。現在も公開捜査が続いている事件についての情報提供は、必ず警察庁・各都道府県警察の公式窓口へ直接お寄せください。
+          </p>
+          <div class="tips-links">
+            <a class="tips-link" href="https://www.npa.go.jp/bureau/criminal/reward/index.html" target="_blank" rel="noopener noreferrer">
+              警察庁：捜査特別報奨金対象事件一覧 ↗
+            </a>
+            <a class="tips-link" href="https://www.keishicho.metro.tokyo.lg.jp/jiken_jiko/ichiran/index.html" target="_blank" rel="noopener noreferrer">
+              警視庁：情報提供のお願い（公開捜査一覧） ↗
+            </a>
+            <a class="tips-link" href="https://www.police.pref.osaka.lg.jp/jiken/joho/index.html" target="_blank" rel="noopener noreferrer">
+              大阪府警察：情報提供のお願い ↗
+            </a>
+            <a class="tips-link" href="https://www.pref.kyoto.jp/fukei/jiken/jikenbo/" target="_blank" rel="noopener noreferrer">
+              京都府警察：重要未解決事件 情報提供 ↗
+            </a>
+            <a class="tips-link" href="https://www.fbi.gov/wanted/seeking-info" target="_blank" rel="noopener noreferrer">
+              FBI: Seeking Information（海外事案） ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       FOOTER & DEDICATED VISITOR COUNTER (来客数カウンター)
+       ====================================================================== -->
+  <footer class="site-footer" id="visitor-counter">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <h2 class="footer-brand-title">未解決事件アーカイブ — THE COLD CASE ARCHIVE</h2>
+          <p class="footer-disclaimer">
+            本サイトは、警察庁・各都道府県警察・FBI 等の公的公開資料および広く確認された歴史報道記録をもとに、未解決事件の概要・時系列・論点を客観的かつ敬意をもって整理した情報アーカイブです。被害者・ご遺族の尊厳に配慮し、起訴・確定していない特定個人への断定的な名指しや誹謗中傷は一切行っていません。掲載内容に誤りや最新進展（解決・検挙等）がある場合は随時更新対象とします。
+          </p>
+        </div>
+
+        <aside class="visitor-counter-card" aria-label="来客数カウンター">
+          <div class="vc-header">
+            <span class="vc-title">VISITOR COUNTER // 来客数</span>
+            <span class="vc-status" id="vc-status-badge">SYNCING</span>
+          </div>
+          <div class="vc-row">
+            <span class="vc-label">累計来客数</span>
+            <div class="vc-digits" id="vc-total-digits" aria-live="polite" aria-label="累計来客数">
+              <span class="vc-digit">-</span><span class="vc-digit">-</span><span class="vc-digit">-</span><span class="vc-sep">,</span><span class="vc-digit">-</span><span class="vc-digit">-</span><span class="vc-digit">-</span>
+            </div>
+          </div>
+          <div class="vc-row">
+            <span class="vc-label">本日の来客数（JST）</span>
+            <span class="vc-today-num" id="vc-today-count">--- 名</span>
+          </div>
+          <p class="vc-footnote">※ 同一ブラウザセッション内の再読み込みは重複カウントしない設計です。</p>
+        </aside>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 未解決事件アーカイブ (PG-Darksan)</span>
+        <div class="footer-links">
+          <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">
+            HisatorNotebook（PR） ↗
+          </a>
+          <button type="button" class="footer-link-btn" id="footer-adfree-btn">
+            広告非表示設定（UID）
+          </button>
+          <a href="https://pg-darksan.github.io/" target="_blank" rel="noopener noreferrer">
+            制作サイト一覧 ↗
+          </a>
+          <a href="https://github.com/PG-Darksan/unsolved-cases" target="_blank" rel="noopener noreferrer">
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       CASE DOSSIER DETAIL MODAL
+       ====================================================================== -->
+  <div
+    class="modal-overlay"
+    id="case-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="case-modal-title"
+    hidden
+  >
+    <article class="dossier-modal">
+      <div class="dossier-topbar">
+        <div class="dossier-topbar-left">
+          <span class="case-code" id="case-modal-code">CASE-JP-01</span>
+          <span class="status-stamp is-active" id="case-modal-status">捜査継続中</span>
+        </div>
+        <div class="dossier-topbar-actions">
+          <button type="button" class="btn btn-secondary" id="case-modal-bookmark" style="padding:6px 11px;font-size:12.5px;">
+            考察リスト
+          </button>
+          <button type="button" class="btn btn-secondary" id="case-modal-share" style="padding:6px 11px;font-size:12.5px;">
+            リンクをコピー
+          </button>
+          <button type="button" class="icon-btn" id="case-modal-close" aria-label="詳細ファイルを閉じる">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="dossier-body" id="case-modal-body"></div>
+
+      <nav class="dossier-footer-nav" aria-label="前後の事件ファイル">
+        <button type="button" class="btn btn-secondary" id="case-modal-prev">← 前の事件</button>
+        <button type="button" class="btn btn-secondary" id="case-modal-next">次の事件 →</button>
+      </nav>
+    </article>
+  </div>
+
+  <!-- ======================================================================
+       OPTIONAL AD-FREE UID MODAL (HisatorNotebook Ecosystem)
+       ====================================================================== -->
+  <div
+    class="modal-overlay"
+    id="adfree-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="adfree-modal-title"
+    hidden
+  >
+    <div class="small-modal">
+      <div class="dossier-topbar">
+        <strong id="adfree-modal-title" style="font-family:var(--font-serif);font-size:16px;">
+          広告非表示設定（HisatorNotebook 利用者 ID）
+        </strong>
+        <button type="button" class="icon-btn" data-close-adfree aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="small-modal-body">
+        <p style="margin-top:0;">
+          <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook</a>
+          にログインしている方は、利用者 ID（UID）を登録すると本サイト内の PR バナーを非表示にできます（pg-darksan.github.io 内の他アプリと設定を共有します）。
+        </p>
+        <form class="uid-form" id="adfree-uid-form">
+          <label for="adfree-uid-input" class="sr-only">HisatorNotebook 利用者 ID</label>
+          <input
+            type="text"
+            id="adfree-uid-input"
+            class="uid-input"
+            placeholder="HisatorNotebook の UID を入力"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary" style="padding:8px 14px;">確認</button>
+        </form>
+        <p class="uid-msg" id="adfree-uid-msg" role="status"></p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+          <button type="button" class="btn btn-ghost" id="adfree-reset-btn" hidden style="padding:6px 12px;font-size:12.5px;">
+            登録を解除
+          </button>
+          <button type="button" class="btn btn-secondary" data-close-adfree style="padding:6px 14px;font-size:12.5px;margin-left:auto;">
+            閉じる
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/data-japan.js"></script>
+  <script src="./js/data-world.js"></script>
+  <script src="./js/map.js"></script>
+  <script src="./js/counter.js"></script>
+  <script src="./js/ad-manager.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
