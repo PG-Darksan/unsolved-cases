@@ -24,19 +24,19 @@
       year: 1975,
       region: "japan",
       title: "三億円事件の刑事公訴時効が成立",
-      sub: "1975年12月10日 — 戦後最大級の捜査網も及ばず、強盗罪の時効（当時7年）を迎える"
+      sub: "1975年12月10日 — 延べ約17万人の捜査員を投入したが、窃盗罪の時効（7年）を迎える"
     },
     {
       year: 2000,
       region: "japan",
-      title: "グリコ・森永事件およびパラコート事件が相次いで時効成立",
-      sub: "2000年 — 昭和を代表する広域劇場型・無差別事件がいずれも未解決のまま捜査終結"
+      title: "グリコ・森永事件の全事件が時効成立",
+      sub: "2000年2月13日 — 1985年2月の事件の時効で、一連の事件すべてが時効に"
     },
     {
       year: 2007,
       region: "japan",
       title: "警察庁「捜査特別報奨金制度」創設",
-      sub: "2007年5月 — 重要未解決事件への有力情報提供に対し公的懸賞金を支払う制度を開始"
+      sub: "2007年 — 重要未解決事件の有力な情報の提供者に、公費で報奨金を支払う制度を開始"
     },
     {
       year: 2010,
@@ -521,6 +521,7 @@
       <header class="dossier-header">
         <h2 class="dossier-title" id="case-modal-title" tabindex="-1">${escapeHtml(item.title)}</h2>
         <p class="dossier-subtitle">正式・関連名称：${escapeHtml(item.officialTitle)}</p>
+        <p class="dossier-asof" style="margin:6px 0 0;font-size:0.8em;opacity:0.75;">2026年12月時点の公開情報による</p>
         <div class="dossier-facts-grid">
           <div class="fact-item">
             <span class="fact-label">発生時期</span>
@@ -566,10 +567,14 @@
         <ul class="dossier-list">${mysteriesHtml}</ul>
       </section>
 
-      <section class="dossier-block">
-        <h3 class="dossier-block-title"><span class="dossier-block-code">SEC-05</span>主な捜査の見解・有力仮説</h3>
+      ${
+        theoriesHtml
+          ? `<section class="dossier-block">
+        <h3 class="dossier-block-title"><span class="dossier-block-code">SEC-05</span>捜査機関・研究者の見方</h3>
         <div class="theory-cards">${theoriesHtml}</div>
-      </section>
+      </section>`
+          : ""
+      }
 
       ${officialLinksHtml}
 
