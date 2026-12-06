@@ -586,25 +586,6 @@
             placeholder="例：時系列の空白時間、遺留品の流通ルート、関連書籍のメモなど…"
           >${escapeHtml(existingNote)}</textarea>
         </div>
-
-        <aside class="dossier-hisator-strip ad-slot" aria-label="PR：HisatorNotebook のご案内">
-          <div class="dossier-hisator-left">
-            <img src="./assets/hisator-logo.webp" width="34" height="34" alt="HisatorNotebook" loading="lazy" />
-            <div class="dossier-hisator-text">
-              <span class="ad-badge-mini">PR</span>
-              <strong>相関図・時系列ボード・PDF資料をまとめて考察整理</strong><br />
-              マインドマップ＆AI統合ワークスペース「HisatorNotebook」（Windows / Android）
-            </div>
-          </div>
-          <a
-            class="btn btn-brass"
-            href="https://hisator-notebook.com/"
-            target="_blank"
-            rel="sponsored noopener noreferrer"
-          >
-            公式サイトへ ↗
-          </a>
-        </aside>
       </section>
     `;
 
