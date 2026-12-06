@@ -167,7 +167,7 @@ window.UNSOLVED_CASES_WORLD = [
       }
     ],
     officialLinks: [
-      { label: "FBI History: D.B. Cooper Hijacking", url: "https://www.fbi.gov/history/famous-cases/db-cooper-hijacking" }
+      { label: "FBI History: D.B. Cooper Hijacking", url: "https://www.fbi.gov/history/cases-and-criminals/db-cooper-hijacking" }
     ]
   },
   {
@@ -201,7 +201,7 @@ window.UNSOLVED_CASES_WORLD = [
       { date: "1990年3月18日 午前1時48分〜2時45分", text: "2階ダッチルームを中心に13点の作品を奪取し、監視カメラの録画テープも持ち去って逃走。" },
       { date: "1994年", text: "創設者の遺言「配置を変えてはならない」を守り、盗まれた作品の「空の額縁」を壁に掛けたまま返還を祈念している。" },
       { date: "2013年3月", text: "FBIが「実行犯の所属組織を特定し、作品はコネチカット州やフィラデルフィアへ移動した」と発表したが、氏名の公表や作品の回収には至っていない。" },
-      { date: "2017年〜現在", text: "美術館は作品返還につながる情報への懸賞金を1,000万ドルに増額して継続中。元FBI捜査官らによる回顧録・新証言も2026年にかけて発表されている。" }
+      { date: "2017年〜現在", text: "美術館は作品返還につながる情報への懸賞金を1,000万ドルに増額して継続中。" }
     ],
     evidence: [
       "館内の赤外線モーションセンサーが記録した犯人2人の正確な移動時刻と滞在経路（81分間の動き）。",
@@ -224,8 +224,7 @@ window.UNSOLVED_CASES_WORLD = [
       }
     ],
     officialLinks: [
-      { label: "Isabella Stewart Gardner Museum: The Theft（公式）", url: "https://www.gardnermuseum.org/about/theft" },
-      { label: "FBI History: Gardner Museum Heist", url: "https://www.fbi.gov/history/cases-and-criminals/isabella-stewart-gardner-museum-heist" }
+      { label: "Isabella Stewart Gardner Museum: The Theft（公式）", url: "https://www.gardnermuseum.org/about/theft" }
     ]
   },
   {
@@ -282,7 +281,7 @@ window.UNSOLVED_CASES_WORLD = [
       }
     ],
     officialLinks: [
-      { label: "FBI History: The Black Dahlia", url: "https://www.fbi.gov/history/famous-cases/the-black-dahlia" }
+      { label: "FBI History: The Black Dahlia", url: "https://www.fbi.gov/history/famous-cases/black-dahlia" }
     ]
   },
   {
