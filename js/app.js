@@ -338,7 +338,18 @@
                   ? `<span class="reward-pill">${c.region === "japan" ? "捜査特別報奨金対象" : "懸賞金対象"}</span>`
                   : `<span class="elapsed-label">発生から約${elapsed}年</span>`
               }
-              <span class="card-open-cue">詳細ファイル →</span>
+              <div class="card-footer-actions">
+                <button
+                  type="button"
+                  class="card-video-btn"
+                  data-play-video="case-${escapeHtml(c.id)}"
+                  aria-label="${escapeHtml(c.title)} の解説動画を再生"
+                  title="${escapeHtml(c.title)} の解説動画を再生"
+                >
+                  ▶ 動画${window.CaseArchiveVideos && window.CaseArchiveVideos.getCaseVideoCount(c.id) > 1 ? " (2)" : ""}
+                </button>
+                <span class="card-open-cue">詳細 →</span>
+              </div>
             </div>
           </article>
         `;
@@ -412,7 +423,14 @@
       const era = getEraGroup(item.year);
       if (era.key !== lastEraKey) {
         lastEraKey = era.key;
-        htmlParts.push(`<div class="timeline-era-heading">${escapeHtml(era.label)}</div>`);
+        htmlParts.push(`
+          <div class="timeline-era-row">
+            <div class="timeline-era-heading">${escapeHtml(era.label)}</div>
+            <button type="button" class="inline-video-chip" data-play-video="era-${escapeHtml(era.key)}">
+              ▶ この時代の解説動画
+            </button>
+          </div>
+        `);
       }
 
       if (item.type === "milestone") {
@@ -423,7 +441,10 @@
               <p class="timeline-info-title">${escapeHtml(item.data.title)}</p>
               <p class="timeline-info-sub">${escapeHtml(item.data.sub)}</p>
             </div>
-            <span class="pr-tag">制度・節目</span>
+            <div class="timeline-row-actions">
+              <span class="pr-tag">制度・節目</span>
+              <button type="button" class="timeline-video-btn" data-play-video="milestone-${item.year}" aria-label="${item.year}年の節目の解説動画を再生">▶ 動画</button>
+            </div>
           </div>
         `);
       } else {
@@ -435,7 +456,10 @@
               <p class="timeline-info-title">${escapeHtml(c.title)}</p>
               <p class="timeline-info-sub">${escapeHtml(c.location)} · ${escapeHtml(c.categoryLabel)}</p>
             </div>
-            <span class="status-stamp ${statusClass(c.status)}">${escapeHtml(c.statusLabel)}</span>
+            <div class="timeline-row-actions">
+              <span class="status-stamp ${statusClass(c.status)}">${escapeHtml(c.statusLabel)}</span>
+              <button type="button" class="timeline-video-btn" data-play-video="case-${escapeHtml(c.id)}" aria-label="${escapeHtml(c.title)} の解説動画を再生">▶ 動画</button>
+            </div>
           </div>
         `);
       }
@@ -515,7 +539,17 @@
         `
         : "";
 
+    if (window.CaseArchiveVideos) {
+      window.CaseArchiveVideos.pauseAllVideos(null);
+    }
+
     const existingNote = state.notes[item.id] || "";
+    const inlineVideoHtml = window.CaseArchiveVideos
+      ? window.CaseArchiveVideos.buildInlineDossierVideoHtml(item.id)
+      : "";
+    const clueVideoHtml = window.CaseArchiveVideos
+      ? window.CaseArchiveVideos.buildClueVideoCalloutHtml(item.id)
+      : "";
 
     body.innerHTML = `
       <header class="dossier-header">
@@ -547,6 +581,8 @@
         }
       </header>
 
+      ${inlineVideoHtml}
+
       <section class="dossier-block">
         <h3 class="dossier-block-title"><span class="dossier-block-code">SEC-01</span>事件の概要（確認されている事実関係）</h3>
         <p class="dossier-prose">${escapeHtml(item.overview)}</p>
@@ -560,6 +596,7 @@
       <section class="dossier-block">
         <h3 class="dossier-block-title"><span class="dossier-block-code">SEC-03</span>主な遺留品・物的証拠・公開情報</h3>
         <ul class="dossier-list">${evidenceHtml}</ul>
+        ${clueVideoHtml}
       </section>
 
       <section class="dossier-block">
@@ -593,6 +630,10 @@
         </div>
       </section>
     `;
+
+    if (window.CaseArchiveVideos) {
+      window.CaseArchiveVideos.wireInlineDossierVideo(item.id);
+    }
 
     // Wire personal memo autosave
     const noteArea = document.getElementById("case-personal-note");
@@ -644,6 +685,9 @@
   function closeCaseModal() {
     const modal = document.getElementById("case-modal");
     if (!modal || modal.hidden) return;
+    if (window.CaseArchiveVideos) {
+      window.CaseArchiveVideos.pauseAllVideos(null);
+    }
     modal.hidden = true;
     state.activeModalCaseId = null;
     document.body.style.overflow = "";
@@ -787,6 +831,7 @@
     const grid = document.getElementById("case-grid");
     if (grid) {
       grid.addEventListener("click", (e) => {
+        if (e.target.closest("[data-play-video]")) return;
         const bmBtn = e.target.closest("[data-bookmark-id]");
         if (bmBtn) {
           e.stopPropagation();
@@ -823,13 +868,14 @@
     const timelineList = document.getElementById("timeline-list");
     if (timelineList) {
       timelineList.addEventListener("click", (e) => {
+        if (e.target.closest("[data-play-video]")) return;
         const row = e.target.closest("[data-open-case]");
         if (row) openCaseModal(row.getAttribute("data-open-case"));
       });
       timelineList.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
         const row = e.target.closest("[data-open-case]");
-        if (row) {
+        if (row && !e.target.closest("button")) {
           e.preventDefault();
           openCaseModal(row.getAttribute("data-open-case"));
         }
@@ -878,6 +924,8 @@
     }
 
     document.addEventListener("keydown", (e) => {
+      const videoModal = document.getElementById("video-modal");
+      if (videoModal && !videoModal.hidden) return;
       if (!state.activeModalCaseId) return;
       // Don't hijack arrow keys while typing inside the personal note textarea
       if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) {
@@ -910,6 +958,9 @@
   function bootstrap() {
     loadPersistence();
     initTheme();
+    if (window.CaseArchiveVideos) {
+      window.CaseArchiveVideos.init((id) => openCaseModal(id));
+    }
     renderHeroStats();
     updateBookmarkBadge();
     syncFilterChipStates();
