@@ -364,9 +364,12 @@ window.CaseArchiveMap = (function () {
           <span><strong>種別：</strong>${escapeHtml(item.categoryLabel)}</span>
         </div>
         <p class="map-inspector-summary">${escapeHtml(item.summary)}</p>
-        <div>
+        <div class="map-inspector-actions">
           <button type="button" class="btn btn-primary" id="map-open-dossier-btn">
-            この事件の詳細ファイルを開く →
+            詳細ファイルを開く →
+          </button>
+          <button type="button" class="btn btn-secondary" data-play-video="case-${escapeHtml(item.id)}">
+            ▶ 解説動画
           </button>
         </div>
         <div class="map-quick-list">
