@@ -2,7 +2,7 @@
 
 日本と世界の主要な未解決事件（全24件：日本14件・世界10件）を、公開捜査資料および歴史記録に基づき「事実関係・時系列・遺留品・核心の謎・有力仮説・公式情報提供窓口」の軸で客観的に整理した静的Webサイトです。
 
-- **公開サイト（GitHub Pages）**: https://pg-darksan.github.io/unsolved-cases/
+- **公開サイト（GitHub Pages）**: https://unsolved-cases.hisator-notebook.com/
 - **スポンサー / 関連アプリ**: [HisatorNotebook](https://hisator-notebook.com/)
 
 ## 主な機能
