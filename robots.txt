@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://pg-darksan.github.io/unsolved-cases/sitemap.xml
+Sitemap: https://unsolved-cases.hisator-notebook.com/sitemap.xml
