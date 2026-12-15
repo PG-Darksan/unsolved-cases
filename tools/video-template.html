@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --bg1: #141210;
+    --bg2: #241917;
+    --accent: #D4534E;
+    --brass: #D4B06A;
+    --stamp: #E05252;
+    --paper: #F5F1E8;
+    --paper-deep: #EAE3D5;
+    --ink: #1C1917;
+    --ink-sub: #4A4540;
+    --ink-muted: #6E675F;
+    --navy: #1E3A5F;
+    --navy-light: #7AA3D1;
+    --slate: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: var(--bg1);
+    font-family: "Noto Sans CJK JP", "Hiragino Sans", sans-serif;
+    color: #F5F0E6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .serif { font-family: "Noto Serif CJK JP", "Noto Sans CJK JP", serif; }
+  .mono {
+    font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stage {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    background: radial-gradient(ellipse at 72% 28%, var(--bg2) 0%, var(--bg1) 78%);
+    overflow: hidden;
+  }
+  .bg-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(6, 5, 4, 0.56) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Top progress rail */
+  .progress-rail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.12);
+    z-index: 40;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--brass));
+  }
+
+  /* Archival Masthead HUD */
+  .hud {
+    position: absolute;
+    top: 22px;
+    left: 44px;
+    right: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 30;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(212, 176, 106, 0.28);
+  }
+  .hud-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .hud-emblem {
+    width: 30px;
+    height: 30px;
+    border-radius: 3px;
+    background: #F4F0E8;
+    border: 1.5px solid var(--brass);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hud-title {
+    font-family: "Noto Serif CJK JP", serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    color: #F5F0E6;
+  }
+  .hud-sub {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: rgba(212, 176, 106, 0.85);
+    margin-left: 6px;
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-pill {
+    padding: 4px 12px;
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .hud-cat {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #EDE7DD;
+  }
+  .hud-code {
+    background: rgba(212, 176, 106, 0.14);
+    border: 1px solid rgba(212, 176, 106, 0.42);
+    color: var(--brass);
+  }
+  .hud-act {
+    background: var(--accent);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  /* Main Scene Layer */
+  .scene-layer {
+    position: absolute;
+    top: 80px;
+    left: 44px;
+    right: 44px;
+    bottom: 122px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+  }
+  .scene-layer.is-full {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  /* Subtitle / Caption Bar */
+  .caption-wrap {
+    position: absolute;
+    left: 44px;
+    right: 44px;
+    bottom: 20px;
+    height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 35;
+    pointer-events: none;
+  }
+  .caption-box {
+    max-width: 1120px;
+    padding: 13px 28px;
+    background: rgba(14, 13, 11, 0.90);
+    border: 1.5px solid rgba(212, 176, 106, 0.45);
+    border-left: 5px solid var(--accent);
+    border-radius: 4px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.42;
+    color: #FBF9F4;
+    text-align: center;
+    text-wrap: balance;
+    letter-spacing: 0.02em;
+    opacity: 0;
+  }
+
+  /* Status Stamp */
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border: 2px solid currentColor;
+    border-radius: 2px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .stamp.is-active { color: #B91C1C; background: rgba(185, 28, 28, 0.09); }
+  .stamp.is-expired { color: #52525B; background: rgba(82, 82, 91, 0.11); }
+  .stamp.is-historical { color: #1E3A5F; background: rgba(30, 58, 95, 0.10); }
+  .stamp.on-dark.is-active { color: #F87171; background: rgba(248, 113, 113, 0.14); }
+  .stamp.on-dark.is-expired { color: #CBD5E1; background: rgba(203, 213, 225, 0.12); }
+  .stamp.on-dark.is-historical { color: #93C5FD; background: rgba(147, 197, 253, 0.14); }
+
+  /* Case Map Intro Layout */
+  .case-intro-grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .paper-sheet {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid rgba(28, 25, 23, 0.35);
+    border-top: 6px solid #9B1C1C;
+    border-radius: 3px;
+    padding: 26px 30px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .paper-sheet.tone-expired { border-top-color: #52525B; }
+  .paper-sheet.tone-historical { border-top-color: #1E3A5F; }
+  .paper-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(28, 25, 23, 0.22);
+  }
+  .paper-code {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+  .paper-title {
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.26;
+    color: var(--ink);
+    margin: 14px 0 6px;
+    letter-spacing: 0.02em;
+  }
+  .paper-title.is-long { font-size: 27px; }
+  .paper-official {
+    font-size: 14px;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+    line-height: 1.45;
+  }
+  .facts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 25, 23, 0.18);
+    padding: 13px 16px;
+    border-radius: 2px;
+  }
+  .fact-cell-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 2px;
+  }
+  .fact-cell-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.38;
+  }
+  .paper-foot {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .kw-chip {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 10px;
+    background: rgba(28, 25, 23, 0.07);
+    border: 1px solid rgba(28, 25, 23, 0.2);
+    border-radius: 2px;
+    color: var(--ink-sub);
+  }
+  .reward-bar {
+    width: 100%;
+    padding: 8px 13px;
+    background: rgba(138, 106, 47, 0.16);
+    border: 1.5px solid #8A6A2F;
+    border-left: 5px solid #8A6A2F;
+    color: #6B4F1D;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 2px;
+  }
+
+  /* Map Box */
+  .map-panel {
+    background: #171B21;
+    border: 1.5px solid rgba(212, 176, 106, 0.36);
+    border-radius: 3px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+  }
+  .map-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--brass);
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .map-svg-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0;
+  }
+  .map-svg-box svg {
+    width: 100%;
+    height: 100%;
+    max-height: 390px;
+    display: block;
+  }
+  .map-panel-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    color: #CBD5E1;
+  }
+
+  /* Dossier Cover & Clue Cover */
+  .cover-card {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(155deg, rgba(245, 241, 232, 0.98) 0%, rgba(235, 228, 214, 0.98) 100%);
+    color: var(--ink);
+    border: 1.5px solid rgba(212, 176, 106, 0.55);
+    border-top: 7px solid #9B1C1C;
+    border-radius: 3px;
+    padding: 34px 44px;
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cover-card.tone-historical { border-top-color: #1E3A5F; }
+  .cover-card.tone-expired { border-top-color: #52525B; }
+  .cover-card.is-exhibit {
+    background: linear-gradient(155deg, #1D1A16 0%, #141210 100%);
+    color: #F5F0E6;
+    border: 1.5px solid rgba(212, 176, 106, 0.52);
+    border-top: 7px solid var(--brass);
+  }
+  .cover-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 2px solid currentColor;
+    opacity: 0.9;
+  }
+  .cover-kicker {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #9B1C1C;
+  }
+  .is-exhibit .cover-kicker { color: var(--brass); }
+  .cover-headline {
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.28;
+    margin: 18px 0 12px;
+    letter-spacing: 0.03em;
+  }
+  .cover-headline.is-long { font-size: 33px; }
+  .cover-subline {
+    font-size: 19px;
+    line-height: 1.65;
+    color: var(--ink-sub);
+    max-width: 960px;
+  }
+  .is-exhibit .cover-subline { color: #C5BDB0; }
+  .cover-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .cover-stat {
+    background: rgba(28, 25, 23, 0.06);
+    border: 1px solid rgba(28, 25, 23, 0.22);
+    border-left: 4px solid #8A6A2F;
+    padding: 14px 18px;
+    border-radius: 2px;
+  }
+  .cover-stat-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .cover-stat-val {
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .exhibit-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .exhibit-tag {
+    padding: 10px 18px;
+    background: rgba(212, 176, 106, 0.14);
+    border: 1.5px solid rgba(212, 176, 106, 0.5);
+    border-radius: 3px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #F5E6C4;
+  }
+
+  /* Multi-Map Intro */
+  .multimap-grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 0.78fr 1.22fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  /* Board Container (Timeline, Evidence, Mysteries, Case Grid, Comparison) */
+  .board {
+    width: 100%;
+    height: 100%;
+    background: rgba(26, 24, 21, 0.94);
+    border: 1.5px solid rgba(212, 176, 106, 0.36);
+    border-radius: 3px;
+    padding: 24px 32px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
+    display: flex;
+    flex-direction: column;
+  }
+  .board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1.5px solid rgba(212, 176, 106, 0.38);
+  }
+  .board-title {
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 25px;
+    font-weight: 700;
+    color: #FBF9F4;
+    letter-spacing: 0.03em;
+  }
+  .board-badge {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--brass);
+    padding: 4px 10px;
+    background: rgba(212, 176, 106, 0.12);
+    border: 1px solid rgba(212, 176, 106, 0.38);
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* Timeline rows */
+  .tl-list {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    padding-left: 28px;
+    border-left: 2.5px solid rgba(212, 176, 106, 0.45);
+    gap: 10px;
+  }
+  .tl-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 18px;
+    align-items: center;
+    padding: 13px 18px;
+    background: rgba(245, 241, 232, 0.06);
+    border: 1px solid rgba(245, 241, 232, 0.14);
+    border-radius: 3px;
+  }
+  .tl-row.is-active-row {
+    background: rgba(212, 83, 78, 0.14);
+    border-color: rgba(212, 176, 106, 0.65);
+  }
+  .tl-row::before {
+    content: "";
+    position: absolute;
+    left: -36px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid #1A1815;
+  }
+  .tl-date {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--brass);
+    line-height: 1.35;
+  }
+  .tl-text {
+    font-size: 17px;
+    font-weight: 500;
+    color: #F5F0E6;
+    line-height: 1.48;
+  }
+
+  /* Evidence Grid */
+  .ev-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-content: stretch;
+  }
+  .ev-grid.is-few {
+    grid-template-columns: 1fr;
+  }
+  .ev-card {
+    background: #F5F1E8;
+    color: var(--ink);
+    border: 1px solid rgba(28, 25, 23, 0.25);
+    border-left: 5px solid #9B1C1C;
+    border-radius: 3px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .ev-card.tone-historical { border-left-color: #1E3A5F; }
+  .ev-card.tone-expired { border-left-color: #52525B; }
+  .ev-tag {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #8A6A2F;
+  }
+  .ev-text {
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.48;
+    color: var(--ink);
+  }
+  .ev-kw-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .ev-kw {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 3px 11px;
+    background: rgba(212, 176, 106, 0.14);
+    border: 1px solid rgba(212, 176, 106, 0.42);
+    color: #F3DFB4;
+    border-radius: 2px;
+  }
+
+  /* Mysteries + Status Split */
+  .mys-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 22px;
+    align-items: stretch;
+  }
+  .mys-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+  }
+  .mys-item {
+    background: rgba(245, 241, 232, 0.06);
+    border: 1px solid rgba(245, 241, 232, 0.18);
+    border-left: 4px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 3px;
+  }
+  .mys-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--brass);
+    margin-bottom: 5px;
+  }
+  .mys-text {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.52;
+    color: #FBF9F4;
+  }
+  .status-box {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid rgba(28, 25, 23, 0.3);
+    border-top: 5px solid #9B1C1C;
+    border-radius: 3px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .status-box.tone-expired { border-top-color: #52525B; }
+  .status-box.tone-historical { border-top-color: #1E3A5F; }
+  .status-box-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+  .status-box-text {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.52;
+    color: var(--ink);
+  }
+  .status-box-note {
+    padding: 10px 12px;
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 25, 23, 0.18);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    line-height: 1.48;
+  }
+
+  /* Case Mini-Cards Grid */
+  .mini-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    align-content: center;
+  }
+  .mini-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .mini-card {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid rgba(28, 25, 23, 0.28);
+    border-top: 4px solid #9B1C1C;
+    border-radius: 3px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mini-card.tone-expired { border-top-color: #52525B; }
+  .mini-card.tone-historical { border-top-color: #1E3A5F; }
+  .mini-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .mini-card-title {
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .mini-card-meta {
+    font-size: 13px;
+    color: var(--ink-sub);
+    margin-top: auto;
+  }
+
+  /* Comparison Columns */
+  .comp-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: stretch;
+  }
+  .comp-col {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 3px;
+    border: 1px solid rgba(28, 25, 23, 0.25);
+    border-top: 6px solid #9B1C1C;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .comp-col.tone-expired { border-top-color: #52525B; }
+  .comp-col.tone-historical { border-top-color: #1E3A5F; }
+  .comp-col-title {
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 22px;
+    font-weight: 700;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid rgba(28, 25, 23, 0.2);
+  }
+  .comp-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    justify-content: center;
+  }
+  .comp-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.48;
+    color: var(--ink-sub);
+  }
+  .comp-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #8A6A2F;
+    margin-top: 9px;
+    flex-shrink: 0;
+  }
+
+  /* Outro Plaque */
+  .outro-card {
+    width: 100%;
+    max-width: 1040px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--brass);
+    border-top: 7px solid #9B1C1C;
+    border-radius: 3px;
+    padding: 32px 42px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .outro-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .outro-title {
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .outro-points {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .outro-pt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 18px;
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 25, 23, 0.18);
+    border-left: 5px solid #8A6A2F;
+    border-radius: 2px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .outro-num {
+    font-size: 14px;
+    font-weight: 700;
+    color: #8A6A2F;
+    flex-shrink: 0;
+  }
+  .outro-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(28, 25, 23, 0.3);
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  /* ======================================================================
+     HISATORNOTEBOOK END-CARD AD — ICON + TEXT ONLY (ZERO APP INTERNALS!)
+     ====================================================================== */
+  .ad-stage {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    background: radial-gradient(ellipse at 30% 45%, #1A2C44 0%, #0E1724 72%, #090F18 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 84px;
+  }
+  .ad-frame {
+    position: absolute;
+    inset: 28px;
+    border: 1.5px solid rgba(212, 176, 106, 0.38);
+    pointer-events: none;
+  }
+  .ad-frame::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(212, 176, 106, 0.16);
+  }
+  .ad-inner {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 1020px;
+    display: flex;
+    align-items: center;
+    gap: 58px;
+  }
+  .ad-logo-halo {
+    width: 216px;
+    height: 216px;
+    border-radius: 50%;
+    padding: 12px;
+    background: radial-gradient(circle, rgba(212, 176, 106, 0.24) 0%, rgba(212, 176, 106, 0.04) 72%);
+    border: 2px solid rgba(212, 176, 106, 0.58);
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.58), 0 0 42px rgba(212, 176, 106, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ad-logo {
+    width: 188px;
+    height: 188px;
+    border-radius: 50%;
+    display: block;
+    object-fit: contain;
+  }
+  .ad-copy {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .ad-eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #E8C983;
+    background: rgba(212, 176, 106, 0.14);
+    border: 1px solid rgba(212, 176, 106, 0.48);
+    padding: 4px 13px;
+    border-radius: 2px;
+  }
+  .ad-app-name {
+    font-family: "Noto Serif CJK JP", Georgia, serif;
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #FFFFFF;
+    line-height: 1.1;
+  }
+  .ad-tagline {
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 27px;
+    font-weight: 700;
+    color: #F4E6C8;
+    line-height: 1.42;
+  }
+  .ad-desc {
+    font-size: 18px;
+    line-height: 1.6;
+    color: #CBD5E1;
+  }
+  .ad-cta-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .ad-url-pill {
+    padding: 11px 26px;
+    background: #C9A357;
+    color: #111827;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border-radius: 3px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .ad-platform {
+    font-size: 15px;
+    font-weight: 600;
+    color: #94A3B8;
+    letter-spacing: 0.04em;
+  }
+
+  /* ======================================================================
+     POSTER THUMBNAIL LAYER (1280x720)
+     ====================================================================== */
+  .poster-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    padding: 44px 56px;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .poster-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 2px solid rgba(212, 176, 106, 0.45);
+  }
+  .poster-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #F5F0E6;
+    letter-spacing: 0.05em;
+  }
+  .poster-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 32px;
+    align-items: center;
+    padding: 18px 0;
+  }
+  .poster-body.is-single {
+    grid-template-columns: 1fr;
+  }
+  .poster-kicker {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--brass);
+    margin-bottom: 12px;
+  }
+  .poster-headline {
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.22;
+    color: #FFFFFF;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    margin-bottom: 16px;
+  }
+  .poster-headline.is-long { font-size: 44px; }
+  .poster-sub {
+    font-size: 23px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #E2DBD0;
+    margin-bottom: 22px;
+  }
+  .poster-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .poster-chip {
+    padding: 7px 15px;
+    background: rgba(245, 241, 232, 0.12);
+    border: 1.5px solid rgba(212, 176, 106, 0.55);
+    color: #F5E6C4;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 3px;
+  }
+  .poster-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 15px;
+    color: #B8AFA3;
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas class="bg-canvas" id="bg-canvas" width="1280" height="720"></canvas>
+  <div class="vignette"></div>
+
+  <div class="progress-rail" id="progress-rail"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <header class="hud" id="hud">
+    <div class="hud-brand">
+      <span class="hud-emblem" id="hud-emblem"></span>
+      <span class="hud-title">未解決事件アーカイブ</span>
+      <span class="hud-sub mono">THE COLD CASE ARCHIVE</span>
+    </div>
+    <div class="hud-right">
+      <span class="hud-pill hud-cat" id="hud-cat">日本の事件</span>
+      <span class="hud-pill hud-code mono" id="hud-code">CASE-JP-01</span>
+      <span class="hud-pill hud-act" id="hud-act">事件概要</span>
+    </div>
+  </header>
+
+  <main class="scene-layer" id="scene-layer"></main>
+
+  <div class="caption-wrap" id="caption-wrap">
+    <div class="caption-box" id="caption-box"></div>
+  </div>
+
+  <div class="poster-layer" id="poster-layer"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const EMBLEM_SVG = `<svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+    <path d="M5 7h9l3 3.5h10V25H5V7z" fill="#1C1917"/>
+    <rect x="8.5" y="13.5" width="15" height="6.5" rx="1" stroke="#D4534E" stroke-width="1.8" transform="rotate(-7 16 16.7)"/>
+    <circle cx="16" cy="16.7" r="1.5" fill="#D4534E"/>
+  </svg>`;
+
+  document.getElementById("hud-emblem").innerHTML = EMBLEM_SVG;
+
+  const canvas = document.getElementById("bg-canvas");
+  const ctx = canvas.getContext("2d");
+  const hud = document.getElementById("hud");
+  const hudCat = document.getElementById("hud-cat");
+  const hudCode = document.getElementById("hud-code");
+  const hudAct = document.getElementById("hud-act");
+  const progressRail = document.getElementById("progress-rail");
+  const progressFill = document.getElementById("progress-fill");
+  const sceneLayer = document.getElementById("scene-layer");
+  const captionWrap = document.getElementById("caption-wrap");
+  const captionBox = document.getElementById("caption-box");
+  const posterLayer = document.getElementById("poster-layer");
+
+  let SPEC = null;
+  let lastSceneHtml = null;
+  let lastCapHtml = null;
+  let lastCapStyle = null;
+  let lastProgressPct = null;
+  let lastBgKey = null;
+  let lastHudKey = null;
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function easeOutCubic(x) { const t = clamp(x, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeOutBack(x) {
+    const t = clamp(x, 0, 1);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+  function q(val, step) { return Math.round(val / step) * step; }
+
+  function statusCls(status) {
+    if (status === "active") return "is-active";
+    if (status === "expired") return "is-expired";
+    return "is-historical";
+  }
+  function toneCls(status) {
+    if (status === "active") return "tone-active";
+    if (status === "expired") return "tone-expired";
+    return "tone-historical";
+  }
+  function pinColor(status) {
+    if (status === "active") return "#E05252";
+    if (status === "expired") return "#A1A1AA";
+    return "#7AA3D1";
+  }
+
+  // Exact geographic polygon data (matching js/map.js)
+  const JAPAN_POLYGONS = [
+    [[45.5,141.9],[44.4,143.5],[43.3,145.6],[42.0,143.2],[42.6,141.7],[42.3,140.9],[41.5,140.1],[42.8,139.9],[43.3,141.3],[44.8,141.7]],
+    [[41.4,141.1],[40.5,141.7],[39.6,142.0],[38.3,141.4],[37.0,140.9],[35.7,140.8],[34.9,139.9],[35.3,139.4],[34.6,138.9],[34.7,137.4],[33.5,135.8],[34.4,135.2],[34.7,134.1],[34.3,132.4],[33.9,130.9],[34.9,132.0],[35.5,133.5],[35.6,135.3],[36.9,136.7],[37.9,139.0],[39.8,139.9],[41.2,140.4]],
+    [[34.3,134.5],[33.3,134.2],[32.7,133.0],[33.4,132.2],[34.1,132.8],[34.3,133.8]],
+    [[33.9,130.9],[33.2,131.8],[31.3,131.1],[31.2,130.5],[32.4,130.1],[33.3,129.6],[33.7,130.2]]
+  ];
+  const TOKYO_BAY = [[35.56,139.74],[35.62,139.78],[35.66,139.85],[35.64,139.96],[35.56,139.96]];
+  const WORLD_CONTINENTS = [
+    [[70,-155],[69,-110],[60,-90],[52,-58],[44,-64],[38,-75],[25,-80],[29,-95],[19,-96],[15,-88],[18,-104],[32,-117],[49,-125],[60,-152]],
+    [[10,-76],[8,-58],[-6,-35],[-22,-41],[-38,-57],[-54,-69],[-40,-73],[-16,-75],[-2,-80]],
+    [[36,-9],[43,-9],[48,-4],[51,2],[54,9],[59,5],[69,18],[70,32],[60,42],[47,40],[41,28],[40,18],[44,12],[43,3],[36,-5]],
+    [[50,-5],[52,2],[58,-2],[57,-6],[53,-4]],
+    [[35,-6],[36,11],[31,32],[12,44],[2,41],[-18,36],[-34,20],[-20,12],[4,9],[6,-10],[20,-17]],
+    [[70,33],[73,85],[70,145],[62,165],[50,142],[35,129],[22,114],[10,105],[22,88],[8,77],[24,66],[26,51],[36,36],[42,42],[52,42]],
+    [[44,142],[40,141],[35,139],[33,131],[36,136],[41,140]],
+    [[-12,131],[-18,146],[-37,150],[-36,136],[-33,115],[-21,114]]
+  ];
+
+  function projJapan(lat, lng) {
+    return {
+      x: 34 + ((lng - 128.5) / 18.0) * 392,
+      y: 368 - ((lat - 30.5) / 15.3) * 340
+    };
+  }
+  function projTokyo(lat, lng) {
+    return {
+      x: 42 + ((lng - 139.24) / 0.72) * 376,
+      y: 344 - ((lat - 35.56) / 0.28) * 300
+    };
+  }
+  function projWorld(lat, lng) {
+    return {
+      x: 16 + ((lng + 160) / 330) * 428,
+      y: 286 - ((lat + 45) / 120) * 252
+    };
+  }
+
+  const TOKYO_MULTI_LABELS = {
+    "hachioji-super": { lx: 56, ly: 292, anchor: "start", short: "八王子" },
+    sanokuen: { lx: 56, ly: 170, anchor: "start", short: "三億円(府中)" },
+    inokashira: { lx: 192, ly: 124, anchor: "middle", short: "井の頭" },
+    setagaya: { lx: 226, ly: 312, anchor: "middle", short: "世田谷" },
+    kunimatsu: { lx: 428, ly: 230, anchor: "end", short: "長官狙撃" },
+    shimoyama: { lx: 314, ly: 94, anchor: "middle", short: "下山(足立)" },
+    shibamata: { lx: 428, ly: 148, anchor: "end", short: "柴又" }
+  };
+
+  function renderMapSvg(mode, pins, lt) {
+    const pulse = lt < 2.2 ? q(0.5 + 0.5 * Math.sin(lt * 4.5), 0.2) : 0.6;
+    if (mode === "tokyo") {
+      const bayPts = TOKYO_BAY.map(([la, ln]) => {
+        const p = projTokyo(la, ln);
+        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      }).join(" ");
+      let grid = "";
+      for (let gx = 80; gx <= 400; gx += 80) {
+        grid += `<line x1="${gx}" y1="22" x2="${gx}" y2="360" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 4"/>`;
+      }
+      for (let gy = 60; gy <= 320; gy += 65) {
+        grid += `<line x1="24" y1="${gy}" x2="436" y2="${gy}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 4"/>`;
+      }
+      const multi = pins.length > 1;
+      const pinsHtml = pins.map((p, idx) => {
+        const pt = projTokyo(p.lat, p.lng);
+        const col = pinColor(p.status);
+        const appear = easeOutBack(clamp((lt - idx * 0.08) / 0.35, 0, 1));
+        const rPulse = (14 + 9 * pulse).toFixed(1);
+        const cfg = multi && p.id && TOKYO_MULTI_LABELS[p.id];
+        const labelAnchor = cfg ? cfg.anchor : (pt.x > 310 ? "end" : "start");
+        const lx = cfg ? cfg.lx : (pt.x > 310 ? pt.x - 12 : pt.x + 12);
+        const ly = cfg ? cfg.ly : (pt.y + 4);
+        const labelText = cfg ? cfg.short : p.title;
+        const leader = cfg
+          ? `<line x1="${pt.x.toFixed(1)}" y1="${pt.y.toFixed(1)}" x2="${lx}" y2="${ly - 4}" stroke="rgba(245,240,230,0.45)" stroke-width="1.2" stroke-dasharray="2 2"/>`
+          : "";
+        return `<g opacity="${q(appear, 0.1).toFixed(1)}">
+          ${leader}
+          ${!multi ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${rPulse}" fill="none" stroke="${col}" stroke-width="1.8" opacity="${(0.55 - 0.3 * pulse).toFixed(2)}"/>` : ""}
+          <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${multi ? 6 : 7}" fill="${col}" stroke="#F5F1E8" stroke-width="2"/>
+          <text x="${Number(lx).toFixed(1)}" y="${Number(ly).toFixed(1)}" text-anchor="${labelAnchor}" fill="#F5F0E6" font-size="${multi ? 12.5 : 13}" font-weight="700" font-family="Noto Sans CJK JP">${esc(labelText)}</text>
+        </g>`;
+      }).join("");
+      return `<svg viewBox="0 0 460 380">
+        <rect x="8" y="8" width="444" height="364" fill="#1D2228" stroke="rgba(212,176,106,0.32)" stroke-width="1.2"/>
+        ${grid}
+        <polygon points="${bayPts}" fill="#121821" stroke="#475569" stroke-width="1.2"/>
+        <text x="348" y="346" fill="#64748B" font-size="11" font-family="DejaVu Sans Mono">TOKYO BAY</text>
+        <text x="26" y="36" fill="#D4B06A" font-size="12" font-weight="700" font-family="DejaVu Sans Mono">TOKYO METROPOLITAN ZOOM</text>
+        ${pinsHtml}
+      </svg>`;
+    }
+
+    if (mode === "japan") {
+      const polys = JAPAN_POLYGONS.map((coords) => {
+        const pts = coords.map(([la, ln]) => {
+          const p = projJapan(la, ln);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(" ");
+        return `<polygon points="${pts}" fill="#2A2F36" stroke="#768390" stroke-width="1.3" stroke-linejoin="round"/>`;
+      }).join("");
+      const pinsHtml = pins.map((p, idx) => {
+        const pt = projJapan(p.lat, p.lng);
+        const col = pinColor(p.status);
+        const appear = easeOutBack(clamp((lt - idx * 0.05) / 0.35, 0, 1));
+        const rPulse = (13 + 8 * pulse).toFixed(1);
+        const single = pins.length === 1;
+        return `<g opacity="${q(appear, 0.1).toFixed(1)}">
+          ${single ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${rPulse}" fill="none" stroke="${col}" stroke-width="2" opacity="${(0.65 - 0.35 * pulse).toFixed(2)}"/>` : ""}
+          <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${single ? 7.5 : 5.5}" fill="${col}" stroke="#F5F1E8" stroke-width="1.8"/>
+          ${single ? `<text x="${(pt.x + 13).toFixed(1)}" y="${(pt.y + 5).toFixed(1)}" fill="#F5F0E6" font-size="14" font-weight="700" font-family="Noto Sans CJK JP">${esc(p.title)}</text>` : ""}
+        </g>`;
+      }).join("");
+      return `<svg viewBox="0 0 460 390">
+        <rect x="6" y="6" width="448" height="378" fill="#131922" stroke="rgba(212,176,106,0.28)" stroke-width="1.2"/>
+        ${polys}
+        ${pinsHtml}
+      </svg>`;
+    }
+
+    // World map
+    const polys = WORLD_CONTINENTS.map((coords) => {
+      const pts = coords.map(([la, ln]) => {
+        const p = projWorld(la, ln);
+        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      }).join(" ");
+      return `<polygon points="${pts}" fill="#2A2F36" stroke="#768390" stroke-width="1.1" stroke-linejoin="round"/>`;
+    }).join("");
+    const pinsHtml = pins.map((p, idx) => {
+      const pt = projWorld(p.lat, p.lng);
+      const col = pinColor(p.status);
+      const appear = easeOutBack(clamp((lt - idx * 0.06) / 0.35, 0, 1));
+      const rPulse = (14 + 8 * pulse).toFixed(1);
+      const single = pins.length === 1;
+      const anchor = pt.x > 330 ? "end" : "start";
+      const lx = pt.x > 330 ? pt.x - 12 : pt.x + 12;
+      return `<g opacity="${q(appear, 0.1).toFixed(1)}">
+        ${single ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${rPulse}" fill="none" stroke="${col}" stroke-width="2" opacity="${(0.65 - 0.35 * pulse).toFixed(2)}"/>` : ""}
+        <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${single ? 7.5 : 5.8}" fill="${col}" stroke="#F5F1E8" stroke-width="1.8"/>
+        ${single ? `<text x="${lx.toFixed(1)}" y="${(pt.y + 4).toFixed(1)}" text-anchor="${anchor}" fill="#F5F0E6" font-size="13" font-weight="700" font-family="Noto Sans CJK JP">${esc(p.title)}</text>` : ""}
+      </g>`;
+    }).join("");
+    return `<svg viewBox="0 0 460 310">
+      <rect x="6" y="6" width="448" height="298" fill="#131922" stroke="rgba(212,176,106,0.28)" stroke-width="1.2"/>
+      ${polys}
+      ${pinsHtml}
+    </svg>`;
+  }
+
+  function drawBackground(theme, isAd) {
+    ctx.clearRect(0, 0, 1280, 720);
+    if (isAd) {
+      // Subtle brass corner accents only
+      ctx.strokeStyle = "rgba(212, 176, 106, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(64, 96); ctx.lineTo(64, 64); ctx.lineTo(96, 64);
+      ctx.moveTo(1216, 624); ctx.lineTo(1216, 656); ctx.lineTo(1184, 656);
+      ctx.stroke();
+      return;
+    }
+    // Subtle archival micro-grain & coordinate ticks along edges
+    ctx.fillStyle = "rgba(245, 240, 230, 0.032)";
+    for (let i = 0; i < 420; i++) {
+      const x = ((i * 197 + 31) % 1280);
+      const y = ((i * 353 + 73) % 720);
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.strokeStyle = "rgba(212, 176, 106, 0.14)";
+    ctx.lineWidth = 1;
+    for (let x = 44; x <= 1236; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, 708);
+      ctx.lineTo(x, 715);
+      ctx.stroke();
+    }
+  }
+
+  function formatCoords(lat, lng) {
+    const ns = lat >= 0 ? "N" : "S";
+    const ew = lng >= 0 ? "E" : "W";
+    return `${Math.abs(lat).toFixed(3)}°${ns}, ${Math.abs(lng).toFixed(3)}°${ew}`;
+  }
+
+  function renderVisual(v, lt, dur) {
+    const eMain = easeOutCubic(lt / 0.42);
+    const tyMain = q((1 - eMain) * 14, 1);
+    const opMain = q(eMain, 0.1).toFixed(1);
+
+    if (v.kind === "case-map") {
+      const c = v.caseData;
+      const mapMode = c.region === "world" ? "world" : (c.inTokyo ? "tokyo" : "japan");
+      const mapTitle = mapMode === "tokyo" ? "TOKYO ZOOM MAP" : (mapMode === "japan" ? "JAPAN ARCHIVE MAP" : "WORLD ARCHIVE MAP");
+      const stampScale = q(1.18 - 0.18 * easeOutBack(clamp((lt - 0.12) / 0.36, 0, 1)), 0.02).toFixed(2);
+      const titleLong = c.title.length >= 16 ? "is-long" : "";
+      const kws = (c.keywords || []).map((k) => `<span class="kw-chip"># ${esc(k)}</span>`).join("");
+
+      return `<div class="case-intro-grid" style="opacity:${opMain};transform:translateY(${tyMain}px)">
+        <div class="paper-sheet ${toneCls(c.status)}">
+          <div>
+            <div class="paper-top">
+              <span class="paper-code mono">${esc(c.code)} // ${c.year}</span>
+              <span class="stamp ${statusCls(c.status)}" style="transform:rotate(-2deg) scale(${stampScale})">${esc(c.statusLabel)}</span>
+            </div>
+            <h1 class="paper-title ${titleLong}">${esc(c.title)}</h1>
+            <p class="paper-official">${esc(c.officialTitle)}</p>
+            <div class="facts-grid">
+              <div>
+                <div class="fact-cell-label">発生時期</div>
+                <div class="fact-cell-val">${esc(c.dateDisplay)}</div>
+              </div>
+              <div>
+                <div class="fact-cell-label">発生場所</div>
+                <div class="fact-cell-val">${esc(c.location)}</div>
+              </div>
+              <div>
+                <div class="fact-cell-label">事件種別</div>
+                <div class="fact-cell-val">${esc(c.categoryLabel)}</div>
+              </div>
+              <div>
+                <div class="fact-cell-label">時効・法的状況</div>
+                <div class="fact-cell-val">${esc(c.statuteNote)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="paper-foot">
+            ${c.reward && c.rewardText ? `<div class="reward-bar">★ ${esc(c.rewardText)}</div>` : kws}
+          </div>
+        </div>
+
+        <div class="map-panel">
+          <div class="map-panel-head mono">
+            <span>${mapTitle}</span>
+            <span>${esc(c.country)}</span>
+          </div>
+          <div class="map-svg-box">
+            ${renderMapSvg(mapMode, [{ lat: c.lat, lng: c.lng, status: c.status, title: c.title.replace("事件", "") }], lt)}
+          </div>
+          <div class="map-panel-foot">
+            <span>${esc(c.location.split("（")[0])}</span>
+            <span class="mono" style="color:var(--brass);font-size:12px;">${formatCoords(c.lat, c.lng)}</span>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (v.kind === "multi-map") {
+      return `<div class="multimap-grid" style="opacity:${opMain};transform:translateY(${tyMain}px)">
+        <div class="paper-sheet">
+          <div>
+            <div class="paper-top">
+              <span class="paper-code mono">GEOGRAPHIC BRIEFING</span>
+              <span class="stamp is-active">${v.pins.length}件収録</span>
+            </div>
+            <h1 class="paper-title is-long">${esc(v.title)}</h1>
+            <p class="paper-official" style="font-size:16px;color:var(--ink-sub);line-height:1.6;">${esc(v.subtitle)}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px dashed rgba(28,25,23,0.25);font-size:14px;font-weight:700;">
+            <div><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#E05252;margin-right:8px;"></span>捜査継続中（${v.pins.filter(p => p.status === "active").length}件）</div>
+            <div><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#71717A;margin-right:8px;"></span>公訴時効成立（${v.pins.filter(p => p.status === "expired").length}件）</div>
+            <div><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#1E3A5F;margin-right:8px;"></span>歴史的未解決（${v.pins.filter(p => p.status === "historical").length}件）</div>
+          </div>
+        </div>
+        <div class="map-panel">
+          <div class="map-panel-head mono">
+            <span>OCCURRENCE MAP // ${v.region.toUpperCase()}</span>
+            <span>${v.pins.length} PINS</span>
+          </div>
+          <div class="map-svg-box">${renderMapSvg(v.region, v.pins, lt)}</div>
+          <div class="map-panel-foot">
+            <span>発生地点インジケーター</span>
+            <span class="mono" style="color:var(--brass);font-size:12px;">ARCHIVE SVG PROJECTION</span>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (v.kind === "dossier-cover") {
+      const longCls = v.headline.length >= 22 ? "is-long" : "";
+      const statsHtml = (v.stats || []).map((st, idx) => {
+        const es = easeOutCubic(clamp((lt - 0.16 - idx * 0.08) / 0.32, 0, 1));
+        return `<div class="cover-stat" style="opacity:${q(es, 0.1).toFixed(1)};transform:translateY(${q((1 - es) * 10, 1)}px)">
+          <div class="cover-stat-label">${esc(st.label)}</div>
+          <div class="cover-stat-val">${esc(st.val)}</div>
+        </div>`;
+      }).join("");
+      return `<div class="cover-card ${toneCls(v.stampTone)}" style="opacity:${opMain};transform:translateY(${tyMain}px)">
+        <div>
+          <div class="cover-top">
+            <span class="cover-kicker mono">${esc(v.kicker)}</span>
+            <span class="stamp ${statusCls(v.stampTone)}">${esc(v.stampText)}</span>
+          </div>
+          <h1 class="cover-headline ${longCls}">${esc(v.headline)}</h1>
+          <p class="cover-subline">${esc(v.subline)}</p>
+        </div>
+        <div class="cover-stats">${statsHtml}</div>
+      </div>`;
+    }
+
+    if (v.kind === "clue-cover") {
+      const tagsHtml = (v.tags || []).map((t, idx) => {
+        const es = easeOutCubic(clamp((lt - 0.14 - idx * 0.08) / 0.30, 0, 1));
+        return `<span class="exhibit-tag" style="opacity:${q(es, 0.1).toFixed(1)}">◈ ${esc(t)}</span>`;
+      }).join("");
+      return `<div class="cover-card is-exhibit" style="opacity:${opMain};transform:translateY(${tyMain}px)">
+        <div>
+          <div class="cover-top" style="border-color:rgba(212,176,106,0.45)">
+            <span class="cover-kicker mono">EVIDENCE EXHIBIT // ${esc(v.caseCode)} · ${v.year}</span>
+            <span class="stamp on-dark ${statusCls(v.status)}">${esc(v.statusLabel)}</span>
+          </div>
+          <p style="margin-top:16px;font-size:18px;font-weight:700;color:var(--brass);">${esc(v.caseTitle)}（${esc(v.location.split("（")[0])}）</p>
+          <h1 class="cover-headline">${esc(v.clueTitle)}</h1>
+          <p class="cover-subline">公的公開資料に記録された物的証拠・遺留品・検証ポイントを整理</p>
+        </div>
+        <div class="exhibit-tags">${tagsHtml}</div>
+      </div>`;
+    }
+
+    if (v.kind === "timeline") {
+      const items = v.items || [];
+      const activeIdx = Math.min(items.length - 1, Math.floor((lt / Math.max(dur, 1)) * items.length));
+      const rowsHtml = items.map((it, idx) => {
+        const es = easeOutCubic(clamp((lt - idx * 0.12) / 0.32, 0, 1));
+        const isCurr = idx === activeIdx;
+        return `<div class="tl-row ${isCurr ? "is-active-row" : ""}" style="opacity:${q(es, 0.1).toFixed(1)};transform:translateX(${q((1 - es) * 16, 1)}px)">
+          <span class="tl-date mono">${esc(it.date)}</span>
+          <span class="tl-text">${esc(it.text)}</span>
+        </div>`;
+      }).join("");
+      return `<div class="board" style="opacity:${opMain}">
+        <div class="board-head">
+          <h2 class="board-title">${esc(v.heading)}</h2>
+          <span class="board-badge mono">${esc(v.badge)}</span>
+        </div>
+        <div class="tl-list">${rowsHtml}</div>
+      </div>`;
+    }
+
+    if (v.kind === "evidence") {
+      const items = v.items || [];
+      const kws = (v.keywords || []).map((k) => `<span class="ev-kw"># ${esc(k)}</span>`).join("");
+      const cardsHtml = items.map((it, idx) => {
+        const es = easeOutCubic(clamp((lt - idx * 0.10) / 0.30, 0, 1));
+        return `<div class="ev-card ${toneCls(v.status)}" style="opacity:${q(es, 0.1).toFixed(1)};transform:translateY(${q((1 - es) * 12, 1)}px)">
+          <span class="ev-tag mono">${esc(it.tag)}</span>
+          <p class="ev-text">${esc(it.text)}</p>
+        </div>`;
+      }).join("");
+      return `<div class="board" style="opacity:${opMain}">
+        <div class="board-head">
+          <h2 class="board-title">${esc(v.heading)}</h2>
+          <span class="board-badge mono">${esc(v.badge)}</span>
+        </div>
+        ${kws ? `<div class="ev-kw-bar">${kws}</div>` : ""}
+        <div class="ev-grid ${items.length <= 3 ? "is-few" : ""}">${cardsHtml}</div>
+      </div>`;
+    }
+
+    if (v.kind === "mysteries") {
+      const sb = v.statusBox || {};
+      const itemsHtml = (v.items || []).map((m, idx) => {
+        const es = easeOutCubic(clamp((lt - idx * 0.14) / 0.32, 0, 1));
+        return `<div class="mys-item" style="opacity:${q(es, 0.1).toFixed(1)};transform:translateY(${q((1 - es) * 12, 1)}px)">
+          <div class="mys-num mono">POINT 0${idx + 1}</div>
+          <div class="mys-text">${esc(m)}</div>
+        </div>`;
+      }).join("");
+      return `<div class="board" style="opacity:${opMain}">
+        <div class="board-head">
+          <h2 class="board-title">${esc(v.heading)}</h2>
+          <span class="board-badge mono">${esc(v.badge)}</span>
+        </div>
+        <div class="mys-grid">
+          <div class="mys-list">${itemsHtml}</div>
+          <div class="status-box ${toneCls(sb.status)}">
+            <div>
+              <div class="status-box-label mono">CURRENT STATUS</div>
+              <div style="margin:8px 0 12px;"><span class="stamp ${statusCls(sb.status)}">${esc(sb.statusLabel || "未解決")}</span></div>
+              <div class="status-box-label mono">STATUTE / RECORD</div>
+              <div class="status-box-text" style="margin-top:4px;">${esc(sb.statuteNote || "")}</div>
+            </div>
+            <div>
+              ${sb.reward && sb.rewardText ? `<div class="reward-bar" style="margin-bottom:10px;">★ ${esc(sb.rewardText)}</div>` : ""}
+              <div class="status-box-note">
+                ${sb.hasOfficialLinks ? "● 警察庁・関係機関の公式情報提供窓口あり（詳細ファイル SEC-06 掲載）" : "● 公的公開資料および歴史報道記録に基づく客観整理"}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (v.kind === "case-grid") {
+      const cards = v.cards || [];
+      const colsCls = cards.length <= 4 ? "cols-2" : "";
+      const html = cards.map((c, idx) => {
+        const es = easeOutCubic(clamp((lt - idx * 0.08) / 0.28, 0, 1));
+        return `<div class="mini-card ${toneCls(c.status)}" style="opacity:${q(es, 0.1).toFixed(1)};transform:translateY(${q((1 - es) * 10, 1)}px)">
+          <div class="mini-card-top mono">
+            <span>${esc(c.code)} · ${esc(c.year)}</span>
+            <span style="color:${pinColor(c.status)}">${esc(c.statusLabel)}</span>
+          </div>
+          <div class="mini-card-title">${esc(c.title)}</div>
+          <div class="mini-card-meta">${esc(c.location)} ／ ${esc(c.note)}</div>
+        </div>`;
+      }).join("");
+      return `<div class="board" style="opacity:${opMain}">
+        <div class="board-head">
+          <h2 class="board-title">${esc(v.heading)}</h2>
+          <span class="board-badge mono">${esc(v.badge)}</span>
+        </div>
+        <div class="mini-grid ${colsCls}">${html}</div>
+      </div>`;
+    }
+
+    if (v.kind === "comparison") {
+      function colHtml(col, delay) {
+        const es = easeOutCubic(clamp((lt - delay) / 0.35, 0, 1));
+        const li = (col.items || []).map((x) => `<li><span class="comp-dot"></span><span>${esc(x)}</span></li>`).join("");
+        return `<div class="comp-col ${toneCls(col.tone)}" style="opacity:${q(es, 0.1).toFixed(1)};transform:translateY(${q((1 - es) * 12, 1)}px)">
+          <h3 class="comp-col-title">${esc(col.title)}</h3>
+          <ul class="comp-list">${li}</ul>
+        </div>`;
+      }
+      return `<div class="board" style="opacity:${opMain}">
+        <div class="board-head">
+          <h2 class="board-title">${esc(v.heading)}</h2>
+          <span class="board-badge mono">${esc(v.badge)}</span>
+        </div>
+        <div class="comp-grid">
+          ${colHtml(v.left, 0.05)}
+          ${colHtml(v.right, 0.18)}
+        </div>
+      </div>`;
+    }
+
+    return "";
+  }
+
+  function renderScene(scene, lt) {
+    const dur = Math.max(0.1, scene.end - scene.start);
+
+    if (scene.type === "intro") {
+      return renderVisual(SPEC.intro.visual, lt, dur);
+    }
+
+    if (scene.type === "insight") {
+      const ins = SPEC.insights[scene.insightIndex];
+      return renderVisual(ins.visual, lt, dur);
+    }
+
+    if (scene.type === "outro") {
+      const o = SPEC.outro;
+      const e1 = easeOutCubic(lt / 0.36);
+      const pts = (o.points || []).map((pt, idx) => {
+        const ep = easeOutCubic(clamp((lt - 0.10 - idx * 0.10) / 0.30, 0, 1));
+        return `<div class="outro-pt" style="opacity:${q(ep, 0.1).toFixed(1)};transform:translateX(${q((1 - ep) * 14, 1)}px)">
+          <span class="outro-num mono">0${idx + 1}</span>
+          <span>${esc(pt)}</span>
+        </div>`;
+      }).join("");
+      return `<div class="outro-card" style="opacity:${q(e1, 0.1).toFixed(1)};transform:translateY(${q((1 - e1) * 12, 1)}px)">
+        <div class="outro-head">
+          <h2 class="outro-title">${esc(o.headline)}</h2>
+          <span class="mono" style="font-size:13px;font-weight:700;color:#8A6A2F;">SUMMARY</span>
+        </div>
+        <div class="outro-points">${pts}</div>
+        <div class="outro-foot">
+          <span>未解決事件アーカイブ — THE COLD CASE ARCHIVE</span>
+          <span>${esc(o.footerNote || "")}</span>
+        </div>
+      </div>`;
+    }
+
+    /* FINAL ACT: HISATORNOTEBOOK END-CARD — STRICTLY ICON + TEXT ONLY (ZERO APP INTERNALS!) */
+    if (scene.type === "ad") {
+      const ad = SPEC.adAssets || {};
+      const e1 = easeOutCubic(lt / 0.35);
+      const eLogo = easeOutBack(clamp((lt - 0.08) / 0.42, 0, 1));
+      const eCopy = easeOutCubic(clamp((lt - 0.16) / 0.38, 0, 1));
+      return `<div class="ad-stage" style="opacity:${q(e1, 0.1).toFixed(1)}">
+        <div class="ad-frame"></div>
+        <div class="ad-inner">
+          <div class="ad-logo-halo" style="transform:scale(${q(0.86 + 0.14 * eLogo, 0.02).toFixed(2)})">
+            ${ad.logo ? `<img class="ad-logo" src="${ad.logo}" alt="HisatorNotebook アイコン">` : ""}
+          </div>
+          <div class="ad-copy" style="opacity:${q(eCopy, 0.1).toFixed(1)};transform:translateY(${q((1 - eCopy) * 14, 1)}px)">
+            <span class="ad-eyebrow mono">PR ・ 広告</span>
+            <div class="ad-app-name">HisatorNotebook</div>
+            <div class="ad-tagline">事件の時系列・相関図・調査メモを、<br>ひとつのアプリで整理。</div>
+            <div class="ad-desc">マインドマップ・ノート・PDF・AI連携に対応した思考整理アプリ</div>
+            <div class="ad-cta-row">
+              <span class="ad-url-pill mono">hisator-notebook.com</span>
+              <span class="ad-platform">Windows / Android 対応</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    return "";
+  }
+
+  function resetCache() {
+    lastSceneHtml = null;
+    lastCapHtml = null;
+    lastCapStyle = null;
+    lastProgressPct = null;
+    lastBgKey = null;
+    lastHudKey = null;
+  }
+
+  window.initVideo = function (spec) {
+    SPEC = spec;
+    resetCache();
+    const th = spec.theme || {};
+    const root = document.documentElement.style;
+    root.setProperty("--bg1", th.bg1 || "#141210");
+    root.setProperty("--bg2", th.bg2 || "#241917");
+    root.setProperty("--accent", th.accent || "#D4534E");
+    root.setProperty("--brass", th.brass || "#D4B06A");
+    root.setProperty("--stamp", th.stamp || "#E05252");
+
+    hudCat.textContent = spec.categoryLabel || "アーカイブ";
+    hudCode.textContent = spec.code || "";
+    posterLayer.style.display = "none";
+    hud.style.display = "flex";
+    progressRail.style.display = "block";
+    sceneLayer.style.display = "flex";
+    captionWrap.style.display = "flex";
+  };
+
+  window.renderFrame = function (t) {
+    if (!SPEC) return true;
+    let dirty = false;
+
+    if (posterLayer.style.display !== "none") {
+      posterLayer.style.display = "none";
+      sceneLayer.style.display = "flex";
+      dirty = true;
+    }
+
+    const scenes = SPEC.scenes || [];
+    let scene = scenes[scenes.length - 1];
+    for (let i = 0; i < scenes.length; i++) {
+      if (t >= scenes[i].start && t < scenes[i].end) {
+        scene = scenes[i];
+        break;
+      }
+    }
+    const isAd = scene.type === "ad";
+    const lt = Math.max(0, t - scene.start);
+
+    const hudKey = `${isAd ? "ad" : "main"}|${scene.hudLabel || ""}`;
+    if (hudKey !== lastHudKey) {
+      hud.style.display = isAd ? "none" : "flex";
+      captionWrap.style.display = isAd ? "none" : "flex";
+      progressRail.style.display = isAd ? "none" : "block";
+      sceneLayer.classList.toggle("is-full", isAd);
+      hudAct.textContent = scene.hudLabel || "";
+      lastHudKey = hudKey;
+      dirty = true;
+    }
+
+    const bgKey = isAd ? "ad" : "main";
+    if (bgKey !== lastBgKey) {
+      drawBackground(SPEC.theme, isAd);
+      lastBgKey = bgKey;
+      dirty = true;
+    }
+
+    if (!isAd) {
+      // Quantize progress bar to 2% steps so steady hold frames skip cleanly
+      const pct = Math.round(clamp(t / Math.max(SPEC.totalDuration, 0.1), 0, 1) * 50) * 2;
+      if (pct !== lastProgressPct) {
+        progressFill.style.width = `${pct}%`;
+        lastProgressPct = pct;
+        dirty = true;
+      }
+    }
+
+    const nextSceneHtml = renderScene(scene, lt);
+    if (nextSceneHtml !== lastSceneHtml) {
+      sceneLayer.innerHTML = nextSceneHtml;
+      lastSceneHtml = nextSceneHtml;
+      dirty = true;
+    }
+
+    if (!isAd) {
+      let activeCap = null;
+      for (const cap of SPEC.captions || []) {
+        if (t >= cap.start - 0.04 && t <= cap.end + 0.12) {
+          activeCap = cap;
+          break;
+        }
+      }
+      if (activeCap) {
+        const fi = easeOutCubic((t - (activeCap.start - 0.04)) / 0.14);
+        const fo = easeOutCubic(((activeCap.end + 0.12) - t) / 0.12);
+        const op = q(Math.min(fi, fo), 0.2).toFixed(1);
+        const ty = q((1 - fi) * 6, 2);
+        const capStyle = `${op}|${ty}`;
+        if (capStyle !== lastCapStyle) {
+          captionBox.style.opacity = op;
+          captionBox.style.transform = `translateY(${ty}px)`;
+          lastCapStyle = capStyle;
+          dirty = true;
+        }
+        const nextCapHtml = esc(activeCap.text);
+        if (nextCapHtml !== lastCapHtml) {
+          captionBox.innerHTML = nextCapHtml;
+          lastCapHtml = nextCapHtml;
+          dirty = true;
+        }
+      } else if (lastCapStyle !== "0") {
+        captionBox.style.opacity = "0";
+        lastCapStyle = "0";
+        dirty = true;
+      }
+    }
+
+    return dirty;
+  };
+
+  window.renderPoster = function () {
+    if (!SPEC) return;
+    resetCache();
+    hud.style.display = "none";
+    progressRail.style.display = "none";
+    sceneLayer.style.display = "none";
+    captionWrap.style.display = "none";
+    posterLayer.style.display = "flex";
+    drawBackground(SPEC.theme, false);
+
+    const introVis = SPEC.intro.visual;
+    let rightVisualHtml = "";
+    if (introVis.kind === "case-map") {
+      const c = introVis.caseData;
+      const mapMode = c.region === "world" ? "world" : (c.inTokyo ? "tokyo" : "japan");
+      rightVisualHtml = `<div class="map-panel" style="height:410px;">
+        <div class="map-panel-head mono"><span>${mapMode.toUpperCase()} MAP</span><span>${esc(c.code)}</span></div>
+        <div class="map-svg-box">${renderMapSvg(mapMode, [{ lat: c.lat, lng: c.lng, status: c.status, title: c.title.replace("事件", "") }], 1.2)}</div>
+        <div class="map-panel-foot"><span>${esc(c.location.split("（")[0])}</span><span class="mono" style="color:var(--brass);font-size:12px;">${formatCoords(c.lat, c.lng)}</span></div>
+      </div>`;
+    } else if (introVis.kind === "multi-map") {
+      rightVisualHtml = `<div class="map-panel" style="height:410px;">
+        <div class="map-panel-head mono"><span>OCCURRENCE MAP</span><span>${introVis.pins.length} CASES</span></div>
+        <div class="map-svg-box">${renderMapSvg(introVis.region, introVis.pins, 1.2)}</div>
+        <div class="map-panel-foot"><span>発生マップ</span><span class="mono" style="color:var(--brass);font-size:12px;">ARCHIVE SVG</span></div>
+      </div>`;
+    }
+
+    const headline = SPEC.posterHeadline || SPEC.title;
+    const isLong = headline.length >= 15 ? "is-long" : "";
+    const chips = (SPEC.topics || []).slice(0, 4).map((t) => `<span class="poster-chip"># ${esc(t)}</span>`).join("");
+
+    posterLayer.innerHTML = `
+      <div class="poster-top">
+        <div class="poster-brand">
+          <span class="hud-emblem">${EMBLEM_SVG}</span>
+          <span>未解決事件アーカイブ — ${esc(SPEC.categoryLabel)}</span>
+        </div>
+        <span class="hud-pill hud-code mono" style="font-size:15px;">${esc(SPEC.code)}</span>
+      </div>
+      <div class="poster-body ${rightVisualHtml ? "" : "is-single"}">
+        <div>
+          <div class="poster-kicker mono">VIDEO DOSSIER // 音声・字幕付き解説</div>
+          <h1 class="poster-headline ${isLong}">${esc(headline)}</h1>
+          <p class="poster-sub">${esc(SPEC.posterSub || SPEC.summary)}</p>
+          <div class="poster-chips">${chips}</div>
+        </div>
+        ${rightVisualHtml}
+      </div>
+      <div class="poster-foot">
+        <span class="mono">THE COLD CASE ARCHIVE // 公開捜査資料・歴史記録ベース</span>
+        <span class="mono" style="color:var(--brass);">HD 16:9 DOCUMENTARY</span>
+      </div>
+    `;
+  };
+})();
+</script>
+</body>
+</html>
