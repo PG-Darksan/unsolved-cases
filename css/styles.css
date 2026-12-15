@@ -520,6 +520,10 @@ body.is-ad-free .ad-slot {
   transition: background-color var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
 }
 
+.btn[hidden] {
+  display: none;
+}
+
 .btn-primary {
   background: var(--accent);
   color: #fff;

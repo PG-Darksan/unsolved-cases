@@ -611,7 +611,7 @@ window.CaseArchiveVideos = (function () {
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && vModal && !vModal.hidden) {
-        e.stopPropagation();
+        e.stopImmediatePropagation();
         closeVideoModal();
       }
     });

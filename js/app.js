@@ -928,7 +928,7 @@
       if (videoModal && !videoModal.hidden) return;
       if (!state.activeModalCaseId) return;
       // Don't hijack arrow keys while typing inside the personal note textarea
-      if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) {
+      if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.tagName === "VIDEO")) {
         if (e.key === "Escape") closeCaseModal();
         return;
       }
